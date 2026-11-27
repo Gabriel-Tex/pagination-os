@@ -1,0 +1,105 @@
+# Decisões de implementação — substituição de páginas
+
+> Estado: decisões de projeto, antes da implementação. Este documento descreve as estruturas e regras escolhidas, mas ainda não afirma que há código executável nem resultados medidos. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+
+## 1. Contrato e finalidade do documento
+
+O enunciado em `context/description/descfinal2.pdf` exige código comentado e um documento que explique classes, estruturas de dados e padrões usados. Este é esse documento. `docs/architecture.md` mostra os arquivos e as fronteiras entre módulos; aqui ficam as razões das escolhas e, quando a simulação existir, seus resultados experimentais.
+
+O professor sugere uma estrutura por “bloco” com identificador e tamanho. Essa sugestão se aplica naturalmente à alocação contígua. Neste trabalho, a unidade simulada é a **página residente em um frame**, não um bloco variável. O identificador físico é o **índice do frame**; o identificador lógico é o **número da página**. Todas as páginas têm tamanho uniforme e o enunciado não fornece tamanho em bytes, por isso nenhum campo `size` participará das decisões de substituição. A estrutura equivalente para controle guarda página, frame e metadados de residência, uso e modificação.
+
+## 2. Organização escolhida
+
+| Decisão | Razão |
+| --- | --- |
+| Um núcleo em `paging_simulator/core/` para as sete políticas | CLI, verbose e GUI precisam produzir exatamente as mesmas vítimas, estados e métricas. |
+| Leitura do trace em `paging_simulator/trace.py` | Sintaxe e erros de arquivo ficam separados das regras de substituição. O trace inteiro é validado antes do primeiro passo. |
+| CLI e GUI em `presentation/` | Formatação e desenho consomem registros do núcleo, sem alterar a memória simulada. |
+| Navegação em `presentation/player.py` sem importar Qt | O histórico atende apenas ao modo visual, mas pode ser testado sem abrir uma janela. |
+| Entrada `pager.py` e alternativa `python3 -m paging_simulator` | Atende à forma de execução pedida e permite rodar após o clone, sem instalar o pacote. |
+| Biblioteca padrão no núcleo e na CLI; PySide6 apenas na GUI | A execução obrigatória continua disponível em ambientes sem dependências gráficas. |
+
+A separação mantém o núcleo isolado da apresentação. O leitor de trace é um módulo compartilhado na raiz do pacote, e o `Player` pertence à apresentação; não há uma camada intermediária sem caso de uso próprio. A seleção de vítima funciona como uma **estratégia**, implementada por funções e um despacho por `Enum`, pois as sete regras compartilham o mesmo ciclo de falta/acerto. `Simulator` é o único responsável por aplicar transições; `Player` controla apenas qual registro já calculado a GUI exibe. Não há outros padrões de projeto necessários neste momento.
+
+## 3. Classes e registros planejados
+
+Os nomes abaixo são os contratos propostos para a implementação. `dataclass(frozen=True)` e tuplas serão usados nas informações entregues às interfaces; somente o estado interno do simulador muda entre referências.
+
+| Classe ou registro | Campos essenciais | Responsabilidade |
+| --- | --- | --- |
+| `Reference` | `page_id: int`, `access: R/W`, `line_number: int` | Representar uma linha válida do `.trace`; ausência de letra vira leitura no parser. |
+| `_ResidentPage` | `page_id`, `loaded_at`, `last_access_at`, `access_count`, `referenced`, `modified` | Metadados mutáveis da página atualmente em um frame. Vive apenas dentro de `Simulator`; é descartada na evicção. |
+| `FrameState` | `frame_id`, `page_id` ou vazio, `R`, `M`, carga, último acesso, contador | Cópia imutável de um frame após um passo, apropriada para CLI e GUI. O índice físico identifica o frame. |
+| `StepRecord` | Passo, referência, acerto/falta, frame afetado, entrada, vítima, escrita, frames, ponteiro Clock e contadores | Relatar uma transição completa. A apresentação não reconstrói a decisão a partir do estado final. |
+| `Summary` | Algoritmo, frames, referências, faltas, taxa, evicções, escritas, residentes finais | Reunir a saída final sem cálculos na camada visual. |
+| `Simulator` | Frames, índice de residentes, referência atual, contadores e dados da política | Aplicar uma referência por vez, emitir `StepRecord` quando solicitado e fornecer `Summary`. |
+| `Player` | `Simulator`, lista de registros já calculados e cursor | Avançar, voltar, reiniciar e executar até o fim na GUI, reaproveitando snapshots. |
+| Janela Qt e widget de frames | Controles, rótulos e representação visual dos `FrameState` | Exibir a execução e receber ações do usuário; não selecionar vítimas. |
+
+`_ResidentPage` é um nome interno proposto, não uma nova entidade do sistema operacional. `FrameState` é a **estrutura de controle por frame** correspondente à sugestão do professor de registrar informações por bloco: contém o ID físico (`frame_id`), o ID lógico (`page_id`) e metadados de residência. Os campos referentes à residência ficam ausentes quando o frame está vazio. O tamanho da página não aparece como campo porque é uniforme, não foi fornecido em bytes e não afeta nenhuma política ou métrica pedida. O frame é identificado pelo índice de `0` a `N-1`.
+
+## 4. Estruturas de dados e transição
+
+| Estrutura | Uso e razão |
+| --- | --- |
+| `list[_ResidentPage | None]` de tamanho `N` | Representa os frames em ordem física. Encontrar o menor frame livre é percorrer a lista desde o índice 0. |
+| `dict[int, int]` (`page_id → frame_id`) | Identifica acertos em tempo médio constante e precisa concordar com a lista de frames. |
+| Passo inteiro crescente | Serve de relógio lógico para idade de carga, último acesso, reset do NRU e contagem de referências. Não depende do relógio real. |
+| `dict[int, deque[int]]` apenas para Ótimo | Guarda posições futuras de cada página. A posição corrente é consumida antes da escolha da vítima; o primeiro elemento restante é o próximo uso. |
+| Inteiros de contagem no `Simulator` | Acumulam faltas, evicções e escritas; a taxa é calculada como `100 × faltas / referências`, com `0.00%` quando não há referências. |
+| `tuple[FrameState, ...]` em cada `StepRecord` | Preserva o estado mostrado ao voltar um passo, inclusive bits, contadores e posição do Clock, sem mutar registros anteriores. |
+
+Fluxo de uma referência:
+
+1. Consultar o mapa de residentes. Em acerto, atualizar último acesso e contagem; marcar `R = 1` e, se for `W`, `M = 1`.
+2. Em falta, procurar o menor frame livre. Se não houver, pedir a vítima à política, contabilizar evicção e eventual escrita da página com `M = 1`, remover seu mapeamento e instalar a nova página no mesmo frame. A carga começa com `R = 1`, `M = 1` apenas para `W` e contador de acessos igual a 1.
+3. Após a referência, aplicar a limpeza periódica de `R` do NRU quando o passo for múltiplo de quatro. Criar então o registro imutável do passo quando CLI verbose ou GUI o solicitar.
+
+Invariantes a verificar: exatamente `N` frames; uma página em no máximo um frame; mapa e lista coerentes; `evicções = max(0, faltas - N)`; `escritas <= evicções`. Páginas modificadas ainda residentes no fim não geram escrita. A escolha do menor frame livre é independente da política: as políticas só atuam quando a memória está cheia.
+
+Os testes verificam essas invariantes após as transições relevantes. Um modo de diagnóstico pode fazê-lo a cada passo. A execução normal mantém as invariantes por atualizações locais, sem varredura completa `O(N)` adicional a cada referência. Os snapshots completos exigidos pelo verbose/GUI são separados dessa verificação; a CLI sem verbose dispensa sua criação.
+
+## 5. Decisões por algoritmo
+
+| Política | Informação consultada e regra |
+| --- | --- |
+| FIFO | Menor `loaded_at`. Acertos não alteram a ordem de carga. |
+| LRU | Menor `last_access_at`; empate pela menor data de carga. |
+| Ótimo | Próximo uso mais distante, considerando ausência de uso futuro como prioridade; empate pela carga mais antiga. |
+| Clock | Ponteiro começa no frame 0 e só se move durante evicções. Na busca, limpa `R = 1` e avança até encontrar `R = 0`; substitui nesse frame e avança uma posição. A decisão também informa quais bits foram limpos para o registro do passo. |
+| NRU | Menor classe `2·R + M`; empate pela carga mais antiga. Zera `R` de todos os residentes **após** as referências 4, 8, 12 etc. |
+| LFU | Menor `access_count` desde a carga; empate pela carga mais antiga. |
+| MFU | Maior `access_count` desde a carga; empate pela carga mais antiga. |
+
+O desempate por carga antiga segue a regra geral do enunciado. No Clock, a ordem circular do ponteiro define a vítima; aplicar um desempate global mudaria o algoritmo especificado. O bit `M` será mantido para todos os algoritmos, pois a contagem de escritas em disco é uma métrica comum. `R` e contadores também podem ser atualizados uniformemente; cada política consulta apenas os metadados de que precisa.
+
+## 6. Entrada, apresentação e navegação
+
+O parser aceitará número de página decimal não negativo e acesso `R`/`W` opcional, com `R` como padrão e letras sem distinção de caixa. Aceitará tabs e espaços, LF/CRLF, BOM UTF-8 no início do arquivo, `7w` junto ao número e comentários iniciados por `#` em linha inteira ou após uma referência. São variações com interpretação única. Tokens desconhecidos, números negativos e linhas que não descrevam exatamente uma referência válida continuarão sendo erros com caminho e linha. O arquivo inteiro será validado antes da execução, evitando resultados parciais.
+
+`argparse` receberá `--algo`, `--frames`, `--trace` e `--verbose`. A CLI imprimirá uma linha por referência em verbose e depois o resumo com frames em ordem física. Na linha `page_ids` do resumo, `.` representa frame vazio; página `0` é impressa como `0`. Argumento ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e erro de arquivo terão mensagem e código de saída não zero, sem resumo parcial. `--gui` abrirá a janela; os campos da GUI fornecerão os mesmos três dados variáveis. O import de Qt será tardio.
+
+O `Player` guardará registros apenas até o ponto mais avançado visitado. Voltar e reiniciar movem o cursor; avançar novamente reutiliza o registro guardado. A posição zero é o estado inicial vazio. Executar até o fim calcula os passos ainda ausentes usando o mesmo `Simulator`. Para manter a janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt. A GUI mostra todos os frames, evento do passo, entrada/vítima, bits e métricas, com área rolável quando necessário.
+
+## 7. Evidência a preencher após a implementação
+
+**Ainda não há medições nem código para executar.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
+
+| Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Silberschatz / 3 | 15 | 12 | 9 | 14 | 10 | 13 | 15 |
+| Silberschatz / 4 | 10 | 8 | 8 | 9 | 9 | 9 | 12 |
+| Belady / 3 | 9 | 10 | 7 | não fornecido | não fornecido | não fornecido | não fornecido |
+| Belady / 4 | 10 | 8 | 6 | não fornecido | não fornecido | não fornecido | não fornecido |
+
+Com `escritas.trace` e 3 frames, o enunciado informa os trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`.
+
+Antes da entrega, acrescentar a este documento:
+
+1. Os resultados **medidos** dos sete algoritmos em `silberschatz2001.trace` e `belady.trace`, cada um com 3 e 4 frames; distinguir esses resultados da tabela de referência acima.
+2. Quais algoritmos apresentam aumento de faltas ao passar de 3 para 4 frames no trace Belady, com explicação apoiada nas respectivas decisões de substituição.
+3. Os resultados medidos em `escritas.trace` com 3 frames, incluindo a contagem de escritas em disco, e os testes que confirmaram os demais requisitos.
+4. A versão de Python e PySide6 realmente testada, comandos de execução e eventuais ajustes feitos nas estruturas ou políticas durante a implementação.
+5. Um experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
+
+Ao alterar uma decisão, atualizar a descrição e a razão aqui, além de manter `docs/architecture.md` alinhado ao código existente.
