@@ -1,6 +1,6 @@
 # Instruções de desenvolvimento deste repositório
 
-Estado atual: **US-01 a US-03 implementadas**. Contratos de dados, leitor de trace e três cadeias oficiais estão em `paging_simulator/core/models.py`, `paging_simulator/trace.py` e `examples/`; a simulação, a CLI e a GUI ainda são planejamento. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
+Estado atual: **US-01 a US-04 implementadas**. Contratos, leitor, traces oficiais e ciclo de acertos/cargas livres existem. `paging_simulator/core/simulator.py` ainda rejeita substituição com memória cheia até a próxima história; CLI e GUI continuam planejadas. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
 
 ## Fontes e escopo
 

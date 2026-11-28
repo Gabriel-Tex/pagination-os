@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-03 concluídas; US-04 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-04 concluídas; US-05 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -55,6 +55,8 @@ Entrega referências válidas e cenários reproduzíveis. O parser pode ser dese
 Estabelece uma simulação completa com FIFO. As demais políticas se ligam ao mesmo ciclo de acerto, falta e evicção.
 
 ### US-04 — Manter frames, residentes e snapshots
+
+**Estado:** concluída. Evidência: `tests/test_simulator.py` (4 testes de US-04; `python3 -m unittest discover -s tests -v`). Substituição com memória cheia pertence às próximas histórias.
 
 **Como** usuário, **quero** que cada referência altere a memória simulada de forma coerente, **para** acompanhar onde cada página está residente.
 

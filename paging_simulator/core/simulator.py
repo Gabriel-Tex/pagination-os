@@ -1,0 +1,161 @@
+"""Estado e transições da memória física simulada."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Sequence
+
+from paging_simulator.core.models import (
+    AccessType,
+    Algorithm,
+    FrameState,
+    Reference,
+    StepRecord,
+    Summary,
+)
+
+
+@dataclass
+class _ResidentPage:
+    """Metadados mantidos somente enquanto uma página reside em um frame."""
+
+    page_id: int
+    loaded_at: int
+    last_access_at: int
+    access_count: int
+    referenced: bool
+    modified: bool
+
+
+class Simulator:
+    """Aplica referências a frames físicos sem depender de arquivo ou interface."""
+
+    def __init__(
+        self,
+        references: Sequence[Reference],
+        frame_count: int,
+        algorithm: Algorithm = Algorithm.FIFO,
+    ) -> None:
+        if isinstance(frame_count, bool) or not isinstance(frame_count, int) or frame_count < 1:
+            raise ValueError("a quantidade de frames deve ser um inteiro maior ou igual a 1")
+        if algorithm is not Algorithm.FIFO:
+            raise NotImplementedError(f"algoritmo ainda não implementado: {algorithm}")
+
+        self.references = tuple(references)
+        self.frame_count = frame_count
+        self.algorithm = algorithm
+        self._frames: list[_ResidentPage | None] = [None] * frame_count
+        self._page_to_frame: dict[int, int] = {}
+        self._position = 0
+        self._page_faults = 0
+        self._evictions = 0
+        self._disk_writes = 0
+
+    @property
+    def position(self) -> int:
+        """Quantidade de referências já executadas."""
+
+        return self._position
+
+    @property
+    def has_next(self) -> bool:
+        """Indica se ainda resta uma referência a executar."""
+
+        return self._position < len(self.references)
+
+    def frame_states(self) -> tuple[FrameState, ...]:
+        """Copia os frames em ordem física para leitura externa."""
+
+        states = []
+        for frame_id, page in enumerate(self._frames):
+            if page is None:
+                states.append(FrameState(frame_id=frame_id))
+            else:
+                states.append(
+                    FrameState(
+                        frame_id=frame_id,
+                        page_id=page.page_id,
+                        referenced=page.referenced,
+                        modified=page.modified,
+                        loaded_at=page.loaded_at,
+                        last_access_at=page.last_access_at,
+                        access_count=page.access_count,
+                    )
+                )
+        return tuple(states)
+
+    def advance(self, *, observe: bool = True) -> StepRecord | None:
+        """Executa a próxima referência e opcionalmente devolve seu snapshot.
+
+        Retorna `None` ao fim do trace. Com `observe=False`, também retorna
+        `None` após um passo executado; `has_next` e `position` distinguem os
+        dois casos. Esse modo evita copiar todos os frames na CLI sem verbose.
+        """
+
+        if not self.has_next:
+            return None
+
+        reference = self.references[self._position]
+        step = self._position + 1
+        frame_id = self._page_to_frame.get(reference.page_id)
+        hit = frame_id is not None
+
+        if hit:
+            page = self._frames[frame_id]
+            assert page is not None  # O mapa só contém páginas residentes.
+            page.last_access_at = step
+            page.access_count += 1
+            page.referenced = True
+            if reference.access is AccessType.WRITE:
+                page.modified = True
+        else:
+            frame_id = next((i for i, page in enumerate(self._frames) if page is None), None)
+            if frame_id is None:
+                # A seleção da vítima será acrescentada na próxima história.
+                raise NotImplementedError("substituição de página ainda não implementada")
+
+            self._frames[frame_id] = _ResidentPage(
+                page_id=reference.page_id,
+                loaded_at=step,
+                last_access_at=step,
+                access_count=1,
+                referenced=True,
+                modified=reference.access is AccessType.WRITE,
+            )
+            self._page_to_frame[reference.page_id] = frame_id
+            self._page_faults += 1
+
+        # Só avançamos após a transição terminar; uma falta sem política não
+        # consome a referência nem deixa contadores parcialmente alterados.
+        self._position = step
+        if not observe:
+            return None
+
+        return StepRecord(
+            step=step,
+            reference=reference,
+            hit=hit,
+            frame_id=frame_id,
+            loaded_page_id=None if hit else reference.page_id,
+            evicted_page_id=None,
+            disk_write=False,
+            frames=self.frame_states(),
+            clock_hand=None,
+            page_faults=self._page_faults,
+            evictions=self._evictions,
+            disk_writes=self._disk_writes,
+        )
+
+    def summary(self) -> Summary:
+        """Devolve as métricas acumuladas até a posição atual."""
+
+        return Summary(
+            algorithm=self.algorithm,
+            frame_count=self.frame_count,
+            references=self._position,
+            page_faults=self._page_faults,
+            fault_rate=(100 * self._page_faults / self._position) if self._position else 0.0,
+            evictions=self._evictions,
+            disk_writes=self._disk_writes,
+            final_frames=self.frame_states(),
+        )

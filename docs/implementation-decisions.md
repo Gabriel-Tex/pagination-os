@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-03 implementadas; contratos, leitor de trace e exemplos oficiais já existem. A simulação e os resultados experimentais continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-04 implementadas. O núcleo já executa acertos e cargas em frames livres; substituição, métricas completas e resultados experimentais continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -23,7 +23,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 
 ## 3. Classes e registros planejados
 
-`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. Os outros nomes abaixo continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador mudará entre referências.
+`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04 para acertos e cargas em frames livres; a substituição será acrescentada depois. `Player` e a janela continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
 
 | Classe ou registro | Campos essenciais | Responsabilidade |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 ## 7. Evidência a preencher após a implementação
 
-**Ainda não há simulador nem medições para executar.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
+**Ainda não há simulador completo nem medições oficiais.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

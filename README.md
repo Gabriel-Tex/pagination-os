@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-03 concluídas: os contratos estão em `paging_simulator/core/models.py`, o leitor em `paging_simulator/trace.py` e os três traces oficiais em `examples/`. A simulação, a CLI e a interface visual ainda serão implementadas nas histórias seguintes. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-04 concluídas: os contratos, o leitor, os três traces oficiais e o ciclo de acertos/cargas em frames livres estão implementados. A substituição em memória cheia, as métricas completas, a CLI e a interface visual ainda serão implementadas nas histórias seguintes. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
