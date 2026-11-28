@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: US-01 implementada; os tipos de `paging_simulator/core/models.py` já existem. Os demais módulos abaixo continuam planejados.
+> Estado: US-01 e US-02 implementadas; os tipos e o leitor `.trace` já existem. Os demais módulos abaixo continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -100,7 +100,7 @@ PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com ve
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `tests/test_models.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `paging_simulator/trace.py`, `tests/test_models.py`, `tests/test_trace.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
 
 | Arquivo | Função |
 | --- | --- |

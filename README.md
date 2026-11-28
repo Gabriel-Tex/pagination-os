@@ -4,7 +4,9 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 concluída: os contratos de referência, frame, passo e resumo e os sete nomes de algoritmo estão definidos em `paging_simulator/core/models.py`. A leitura de `.trace`, a simulação, a CLI e a interface visual ainda serão implementadas nas histórias seguintes. A arquitetura e o backlog estão em `docs/`.
+US-01 e US-02 concluídas: os contratos estão em `paging_simulator/core/models.py` e o leitor de arquivos está em `paging_simulator/trace.py`. A simulação, a CLI e a interface visual ainda serão implementadas nas histórias seguintes. A arquitetura e o backlog estão em `docs/`.
+
+O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
 ## Verificação atual
 

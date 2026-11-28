@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 concluída; US-02 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 e US-02 concluídas; US-03 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -27,6 +27,8 @@ Entrega referências válidas e cenários reproduzíveis. O parser pode ser dese
 **Critérios de aceite:** os sete nomes `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` e `mfu` são representáveis; frame vazio e página de número 0 são estados diferentes; registros entregues à apresentação são imutáveis e contêm informação suficiente para mostrar vítima, entrada, escrita, ponteiro Clock, métricas e frames por índice; nenhum tipo desse contrato depende de Qt ou de leitura de arquivos.
 
 ### US-02 — Ler e validar arquivos `.trace`
+
+**Estado:** concluída. Evidência: `tests/test_trace.py` (5 testes; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** fornecer qualquer arquivo de referências no formato especificado, **para** simular cenários próprios sem editar código.
 
