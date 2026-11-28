@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-06 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO está em `paging_simulator/core/policies.py`. Os demais algoritmos e a matriz experimental completa continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-07 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO e LRU estão em `paging_simulator/core/policies.py`. Os demais algoritmos e a matriz experimental completa continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -100,6 +100,8 @@ Com `escritas.trace` e 3 frames, o enunciado informa os trios **faltas/evicçõe
 Resultado já medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os resultados de escrita das outras políticas permanecem pendentes.
 
 Na US-06, FIFO produziu **15/10 faltas** em `silberschatz2001.trace` e **9/10 faltas** em `belady.trace`, para 3/4 frames, respectivamente (`tests/test_simulator.py`). O aumento de 9 para 10 no segundo trace reproduz a anomalia de Belady para FIFO. A comparação dos sete algoritmos permanece para US-24.
+
+Na US-07, LRU produziu **12/8 faltas** em `silberschatz2001.trace` e **10/8 faltas** em `belady.trace`, para 3/4 frames. Os dez primeiros estados do trace Silberschatz com 3 frames coincidem com o exemplo verbose do enunciado. Em `escritas.trace` com 3 frames, mediu **9 faltas, 6 evicções e 3 escritas** (`tests/test_simulator.py`).
 
 Antes da entrega, acrescentar a este documento:
 

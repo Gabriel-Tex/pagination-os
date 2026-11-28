@@ -13,7 +13,7 @@ from paging_simulator.core.models import (
     StepRecord,
     Summary,
 )
-from paging_simulator.core.policies import select_fifo_victim
+from paging_simulator.core.policies import select_fifo_victim, select_lru_victim
 
 
 @dataclass
@@ -39,7 +39,7 @@ class Simulator:
     ) -> None:
         if isinstance(frame_count, bool) or not isinstance(frame_count, int) or frame_count < 1:
             raise ValueError("a quantidade de frames deve ser um inteiro maior ou igual a 1")
-        if algorithm is not Algorithm.FIFO:
+        if algorithm not in (Algorithm.FIFO, Algorithm.LRU):
             raise NotImplementedError(f"algoritmo ainda não implementado: {algorithm}")
 
         self.references = tuple(references)
@@ -114,7 +114,10 @@ class Simulator:
         else:
             frame_id = next((i for i, page in enumerate(self._frames) if page is None), None)
             if frame_id is None:
-                frame_id = select_fifo_victim(self._frames)
+                if self.algorithm is Algorithm.FIFO:
+                    frame_id = select_fifo_victim(self._frames)
+                else:
+                    frame_id = select_lru_victim(self._frames)
                 victim = self._frames[frame_id]
                 assert victim is not None  # A seleção ocorre só com memória cheia.
                 evicted_page_id = victim.page_id

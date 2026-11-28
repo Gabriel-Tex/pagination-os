@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-06 concluídas: os contratos, o leitor, os três traces oficiais, o núcleo e a política FIFO estão implementados. FIFO é a única política disponível nesta etapa; CLI e interface visual ainda serão implementadas. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-07 concluídas: os contratos, o leitor, os três traces oficiais, o núcleo e as políticas FIFO e LRU estão implementados. CLI e interface visual ainda serão implementadas. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 

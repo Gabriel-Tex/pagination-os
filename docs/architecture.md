@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: US-01 a US-06 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO; a seleção está em `policies.py`. As outras políticas e interfaces continuam planejadas.
+> Estado: US-01 a US-07 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO e LRU; a seleção está em `policies.py`. As outras políticas e interfaces continuam planejadas.
 
 ## 1. Escopo e fontes
 

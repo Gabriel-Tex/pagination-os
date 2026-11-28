@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-06 concluídas; US-07 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-07 concluídas; US-08 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -95,6 +95,8 @@ Estabelece uma simulação completa com FIFO. As demais políticas se ligam ao m
 US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisitos. Cada uma altera apenas a escolha da vítima ou o metadado próprio, mantendo o ciclo comum, o formato dos registros e as métricas.
 
 ### US-07 — Executar LRU
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (desempate, dez primeiros estados e métricas oficiais; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar LRU, **para** comparar uma política baseada na recência de acesso.
 

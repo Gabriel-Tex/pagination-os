@@ -20,7 +20,7 @@ class SimulatorCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Simulator([], True)
         with self.assertRaises(NotImplementedError):
-            Simulator([], 1, Algorithm.LRU)
+            Simulator([], 1, Algorithm.NRU)
 
         simulator = Simulator([], 3)
         self.assertFalse(simulator.has_next)
@@ -145,6 +145,54 @@ class SimulatorCoreTests(unittest.TestCase):
                     summary = simulator.summary()
                     self.assertEqual(summary.page_faults, faults)
                     self.assertEqual(summary.evictions, max(0, faults - frame_count))
+
+    def test_lru_hit_changes_victim_and_official_first_ten_states(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "silberschatz2001.trace"
+        simulator = Simulator(read_trace(trace), frame_count=3, algorithm=Algorithm.LRU)
+        actual = []
+        for _ in range(10):
+            record = simulator.advance()
+            actual.append([frame.page_id for frame in record.frames])
+        self.assertEqual(
+            actual,
+            [
+                [7, None, None],
+                [7, 0, None],
+                [7, 0, 1],
+                [2, 0, 1],
+                [2, 0, 1],
+                [2, 0, 3],
+                [2, 0, 3],
+                [4, 0, 3],
+                [4, 0, 2],
+                [4, 3, 2],
+            ],
+        )
+
+    def test_lru_official_fault_counts(self) -> None:
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        expected = {
+            "silberschatz2001.trace": {3: 12, 4: 8},
+            "belady.trace": {3: 10, 4: 8},
+        }
+        for filename, by_frames in expected.items():
+            for frame_count, faults in by_frames.items():
+                with self.subTest(trace=filename, frames=frame_count):
+                    simulator = Simulator(read_trace(examples / filename), frame_count, Algorithm.LRU)
+                    while simulator.has_next:
+                        simulator.advance(observe=False)
+                    self.assertEqual(simulator.summary().page_faults, faults)
+
+    def test_lru_official_write_metrics(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "escritas.trace"
+        simulator = Simulator(read_trace(trace), frame_count=3, algorithm=Algorithm.LRU)
+        while simulator.has_next:
+            simulator.advance(observe=False)
+        summary = simulator.summary()
+        self.assertEqual(
+            (summary.page_faults, summary.evictions, summary.disk_writes),
+            (9, 6, 3),
+        )
 
 
 if __name__ == "__main__":
