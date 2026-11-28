@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-07 concluídas; US-08 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-08 concluídas; US-09 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -107,6 +107,8 @@ US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisit
 **Critérios de aceite:** um acerto protege a página recém-acessada da escolha LRU quando há outra mais antiga; empate usa menor data de carga; o trace Silberschatz produz 12 faltas com 3 frames e 8 com 4; Belady produz 10 com 3 e 8 com 4; os dez primeiros estados correspondem ao exemplo verbose do enunciado.
 
 ### US-08 — Executar Ótimo
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (ausência de novo uso, desempate, cadeias variáveis e faltas oficiais; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar Ótimo, **para** obter o limite teórico de faltas para o trace fornecido.
 

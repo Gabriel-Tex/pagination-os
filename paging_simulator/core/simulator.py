@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -13,7 +14,11 @@ from paging_simulator.core.models import (
     StepRecord,
     Summary,
 )
-from paging_simulator.core.policies import select_fifo_victim, select_lru_victim
+from paging_simulator.core.policies import (
+    select_fifo_victim,
+    select_lru_victim,
+    select_opt_victim,
+)
 
 
 @dataclass
@@ -39,7 +44,7 @@ class Simulator:
     ) -> None:
         if isinstance(frame_count, bool) or not isinstance(frame_count, int) or frame_count < 1:
             raise ValueError("a quantidade de frames deve ser um inteiro maior ou igual a 1")
-        if algorithm not in (Algorithm.FIFO, Algorithm.LRU):
+        if algorithm not in (Algorithm.FIFO, Algorithm.LRU, Algorithm.OPT):
             raise NotImplementedError(f"algoritmo ainda não implementado: {algorithm}")
 
         self.references = tuple(references)
@@ -51,6 +56,10 @@ class Simulator:
         self._page_faults = 0
         self._evictions = 0
         self._disk_writes = 0
+        self._future_uses: dict[int, deque[int]] = {}
+        if algorithm is Algorithm.OPT:
+            for position, reference in enumerate(self.references):
+                self._future_uses.setdefault(reference.page_id, deque()).append(position)
 
     @property
     def position(self) -> int:
@@ -98,6 +107,9 @@ class Simulator:
 
         reference = self.references[self._position]
         step = self._position + 1
+        if self.algorithm is Algorithm.OPT:
+            # A posição atual deixa de ser futura antes de avaliar as vítimas.
+            self._future_uses[reference.page_id].popleft()
         frame_id = self._page_to_frame.get(reference.page_id)
         hit = frame_id is not None
         evicted_page_id = None
@@ -116,8 +128,19 @@ class Simulator:
             if frame_id is None:
                 if self.algorithm is Algorithm.FIFO:
                     frame_id = select_fifo_victim(self._frames)
-                else:
+                elif self.algorithm is Algorithm.LRU:
                     frame_id = select_lru_victim(self._frames)
+                else:
+                    next_uses = {
+                        page.page_id: (
+                            self._future_uses[page.page_id][0]
+                            if self._future_uses[page.page_id]
+                            else None
+                        )
+                        for page in self._frames
+                        if page is not None
+                    }
+                    frame_id = select_opt_victim(self._frames, next_uses)
                 victim = self._frames[frame_id]
                 assert victim is not None  # A seleção ocorre só com memória cheia.
                 evicted_page_id = victim.page_id

@@ -3,7 +3,11 @@
 import unittest
 from dataclasses import dataclass
 
-from paging_simulator.core.policies import select_fifo_victim, select_lru_victim
+from paging_simulator.core.policies import (
+    select_fifo_victim,
+    select_lru_victim,
+    select_opt_victim,
+)
 
 
 @dataclass(frozen=True)
@@ -34,6 +38,26 @@ class LruPolicyTests(unittest.TestCase):
         self.assertEqual(select_lru_victim(frames), 1)
         with self.assertRaises(ValueError):
             select_lru_victim((None, None))
+
+
+@dataclass(frozen=True)
+class FutureResident:
+    page_id: int
+    loaded_at: int
+
+
+class OptimalPolicyTests(unittest.TestCase):
+    def test_never_used_again_precedes_any_future_use(self) -> None:
+        frames = (FutureResident(7, 1), FutureResident(8, 2))
+        self.assertEqual(select_opt_victim(frames, {7: 100, 8: None}), 1)
+
+    def test_farthest_use_and_oldest_load_tiebreak(self) -> None:
+        frames = (FutureResident(7, 4), FutureResident(8, 2))
+        self.assertEqual(select_opt_victim(frames, {7: 20, 8: 10}), 0)
+        self.assertEqual(select_opt_victim(frames, {7: None, 8: None}), 1)
+        self.assertEqual(select_opt_victim(frames, {7: 10, 8: 10}), 1)
+        with self.assertRaises(ValueError):
+            select_opt_victim((None,), {})
 
 
 if __name__ == "__main__":

@@ -194,6 +194,31 @@ class SimulatorCoreTests(unittest.TestCase):
             (9, 6, 3),
         )
 
+    def test_optimal_uses_future_of_supplied_trace(self) -> None:
+        cases = (([0, 1, 2, 0], 1), ([0, 1, 2, 1], 0))
+        for pages, expected_victim in cases:
+            with self.subTest(pages=pages):
+                references = [reference(page, step) for step, page in enumerate(pages, 1)]
+                simulator = Simulator(references, frame_count=2, algorithm=Algorithm.OPT)
+                simulator.advance()
+                simulator.advance()
+                third = simulator.advance()
+                self.assertEqual(third.evicted_page_id, expected_victim)
+
+    def test_optimal_official_fault_counts(self) -> None:
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        expected = {
+            "silberschatz2001.trace": {3: 9, 4: 8},
+            "belady.trace": {3: 7, 4: 6},
+        }
+        for filename, by_frames in expected.items():
+            for frame_count, faults in by_frames.items():
+                with self.subTest(trace=filename, frames=frame_count):
+                    simulator = Simulator(read_trace(examples / filename), frame_count, Algorithm.OPT)
+                    while simulator.has_next:
+                        simulator.advance(observe=False)
+                    self.assertEqual(simulator.summary().page_faults, faults)
+
 
 if __name__ == "__main__":
     unittest.main()

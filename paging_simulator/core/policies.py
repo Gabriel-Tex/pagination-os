@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Protocol, Sequence
+from typing import Mapping, Protocol, Sequence
 
 
 class _LoadedPage(Protocol):
@@ -15,6 +15,12 @@ class _RecentlyUsedPage(_LoadedPage, Protocol):
     """Datas necessárias à escolha LRU."""
 
     last_access_at: int
+
+
+class _FuturePage(_LoadedPage, Protocol):
+    """Identidade e idade necessárias à escolha Ótima."""
+
+    page_id: int
 
 
 def select_fifo_victim(frames: Sequence[_LoadedPage | None]) -> int:
@@ -51,3 +57,33 @@ def select_lru_victim(frames: Sequence[_RecentlyUsedPage | None]) -> int:
         return min(candidates)[2]
     except ValueError as exc:
         raise ValueError("não há página residente para substituir") from exc
+
+
+def select_opt_victim(
+    frames: Sequence[_FuturePage | None],
+    next_use_by_page: Mapping[int, int | None],
+) -> int:
+    """Escolhe o uso futuro mais distante, priorizando ausência de novo uso.
+
+    `next_use_by_page` contém a próxima posição após a referência atual. Em
+    empate, a página carregada há mais tempo é a vítima. O índice desempata
+    apenas o caso impossível de duas cargas no mesmo passo.
+    """
+
+    candidates = []
+    for frame_id, page in enumerate(frames):
+        if page is None:
+            continue
+        next_use = next_use_by_page[page.page_id]
+        candidates.append(
+            (
+                next_use is None,
+                next_use if next_use is not None else 0,
+                -page.loaded_at,
+                -frame_id,
+                frame_id,
+            )
+        )
+    if not candidates:
+        raise ValueError("não há página residente para substituir")
+    return max(candidates)[-1]
