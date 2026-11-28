@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: backlog de implementação. Nenhuma história está concluída. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução planejada. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 concluída; US-02 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -15,6 +15,8 @@ Uma história só está concluída quando seus critérios de aceite são observ�
 Entrega referências válidas e cenários reproduzíveis. O parser pode ser desenvolvido sem qualquer política de substituição.
 
 ### US-01 — Definir os dados de referência e de resultado
+
+**Estado:** concluída. Evidência: `tests/test_models.py` (4 testes; `python3 -m unittest discover -s tests -v`).
 
 **Como** desenvolvedor da simulação, **quero** contratos explícitos para referência, frame, passo e resumo, **para** que núcleo, CLI e GUI compartilhem o mesmo significado dos dados.
 

@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: planejamento. A estrutura abaixo descreve arquivos a criar durante a implementação; ainda não representa código existente.
+> Estado: US-01 implementada; os tipos de `paging_simulator/core/models.py` já existem. Os demais módulos abaixo continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -100,7 +100,7 @@ PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com ve
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. A tabela abaixo é a estrutura mínima planejada; não é uma ordem obrigatória de criação.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `tests/test_models.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
 
 | Arquivo | Função |
 | --- | --- |
@@ -129,6 +129,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. A tab
 | `examples/localidade-alta.trace` | Cadeia experimental com acessos agrupados, para analisar localidade de referência. |
 | `examples/localidade-baixa.trace` | Cadeia experimental com as mesmas páginas e frequências, mas acessos intercalados. |
 | `tests/test_trace.py` | Formato, comentários, padrão `R`, minúsculas, tabs, CRLF, BOM e erros com linha. |
+| `tests/test_models.py` | Contratos dos enums, distinção entre frame vazio e página zero, imutabilidade e dados de referência. |
 | `tests/test_policies.py` | Seleção e desempate de cada política, inclusive varredura circular do Clock. |
 | `tests/test_simulator.py` | Transições, limpeza periódica do NRU, invariantes, métricas, traces oficiais e resultados esperados do professor. |
 | `tests/test_cli.py` | Argumentos, resumo, verbose e execução sem dependência gráfica. |

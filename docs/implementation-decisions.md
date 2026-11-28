@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: decisões de projeto, antes da implementação. Este documento descreve as estruturas e regras escolhidas, mas ainda não afirma que há código executável nem resultados medidos. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 implementada; os contratos de dados já existem. As estruturas de simulação e os resultados experimentais continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -23,10 +23,11 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 
 ## 3. Classes e registros planejados
 
-Os nomes abaixo são os contratos propostos para a implementação. `dataclass(frozen=True)` e tuplas serão usados nas informações entregues às interfaces; somente o estado interno do simulador muda entre referências.
+`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. Os outros nomes abaixo continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador mudará entre referências.
 
 | Classe ou registro | Campos essenciais | Responsabilidade |
 | --- | --- | --- |
+| `AccessType` e `Algorithm` | `R`/`W` e os sete nomes de política | Restringir as opções compartilhadas pelo parser, núcleo e interfaces. Implementados. |
 | `Reference` | `page_id: int`, `access: R/W`, `line_number: int` | Representar uma linha válida do `.trace`; ausência de letra vira leitura no parser. |
 | `_ResidentPage` | `page_id`, `loaded_at`, `last_access_at`, `access_count`, `referenced`, `modified` | Metadados mutáveis da página atualmente em um frame. Vive apenas dentro de `Simulator`; é descartada na evicção. |
 | `FrameState` | `frame_id`, `page_id` ou vazio, `R`, `M`, carga, último acesso, contador | Cópia imutável de um frame após um passo, apropriada para CLI e GUI. O índice físico identifica o frame. |
@@ -83,7 +84,7 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 ## 7. Evidência a preencher após a implementação
 
-**Ainda não há medições nem código para executar.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
+**Ainda não há simulador nem medições para executar.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
