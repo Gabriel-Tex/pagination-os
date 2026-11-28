@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-19 concluídas; US-20 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-20 concluídas; US-21 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -263,6 +263,8 @@ A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser dese
 **Critérios de aceite:** `python3 pager.py --gui` abre a janela com PySide6 instalado; os controles aceitam qualquer trace válido e número de frames permitido; erro de caminho, formato ou `N` é mostrado sem iniciar execução parcial; trocar configuração cria simulação independente no passo zero; CLI continua funcionando em ambiente sem PySide6.
 
 ### US-20 — Desenhar todos os frames e seus metadados
+
+**Estado:** concluída. Evidência: `tests/test_gui.py` com PySide6 6.12.0 verifica frames vazios, página zero, bits e metadados, acerto, entrada, vítima suja, reset NRU, rolagem de 40 frames em janela estreita e troca de configuração sem cartões antigos. Capturas offscreen foram inspecionadas nos estados inicial, de substituição e de janela estreita; `python3 -m unittest discover -s tests -v` também passa sem Qt, pulando os testes gráficos.
 
 **Como** usuário da GUI, **quero** ver a memória física inteira por frame, **para** localizar páginas e acompanhar bits de controle.
 

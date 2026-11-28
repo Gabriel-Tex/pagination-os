@@ -1,4 +1,4 @@
-"""Janela Qt para escolher uma execução do simulador de páginas."""
+"""Janela Qt para configurar e observar uma execução do simulador."""
 
 from __future__ import annotations
 
@@ -22,12 +22,13 @@ from PySide6.QtWidgets import (
 
 from paging_simulator.core.models import Algorithm
 from paging_simulator.core.simulator import Simulator
+from paging_simulator.presentation.frame_view import FrameView
 from paging_simulator.presentation.player import Player, PlayerState
 from paging_simulator.trace import TraceError, read_trace
 
 
 class GuiWindow(QMainWindow):
-    """Seleciona trace, política e frames antes de criar um novo Player."""
+    """Seleciona a execução e apresenta os snapshots do Player."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -79,7 +80,15 @@ class GuiWindow(QMainWindow):
         self.step_label = QLabel("Selecione um trace e carregue a simulação.", central)
         self.step_label.setObjectName("step_label")
         layout.addWidget(self.step_label)
-        layout.addStretch(1)
+
+        self.advance_button = QPushButton("Avançar uma referência", central)
+        self.advance_button.setObjectName("advance_button")
+        self.advance_button.setEnabled(False)
+        self.advance_button.clicked.connect(self.advance_one)
+        layout.addWidget(self.advance_button)
+
+        self.frame_view = FrameView(central)
+        layout.addWidget(self.frame_view, 1)
 
     @property
     def player(self) -> Player | None:
@@ -129,9 +138,21 @@ class GuiWindow(QMainWindow):
         self.error_label.setText(message)
 
     def _display_state(self, state: PlayerState) -> None:
-        """Atualiza os controles de estado após carregar uma configuração."""
+        """Apresenta o snapshot atual sem consultar regras de substituição."""
 
-        self.step_label.setText(f"Passo {state.position} de {state.total}")
+        if state.record is None:
+            self.step_label.setText(f"Passo {state.position} de {state.total}")
+        else:
+            result = "acerto" if state.record.hit else "falta"
+            self.step_label.setText(f"Passo {state.position} de {state.total} — {result}")
+        self.frame_view.display(state)
+        self.advance_button.setEnabled(state.position < state.total)
+
+    def advance_one(self) -> None:
+        """Mostra o próximo registro do Player carregado."""
+
+        if self._player is not None:
+            self._display_state(self._player.advance())
 
 
 def run_gui() -> int:

@@ -93,6 +93,103 @@ class GuiConfigurationTests(unittest.TestCase):
             self.assertIs(self.window.player, previous)
             self.assertEqual(previous.position, 1)
 
+    def test_frame_cards_show_zero_bits_hit_entry_and_dirty_victim(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "eventos.trace"
+            trace.write_text("0 W\n0 R\n1 R\n2 R\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("2")
+            self.window.load_button.click()
+
+            cards = self.window.frame_view.frame_cards
+            self.assertEqual([card.frame_id for card in cards], [0, 1])
+            self.assertEqual([card.page_label.text() for card in cards], ["Vazio", "Vazio"])
+            self.assertTrue(all("R: —" in card.bits_label.text() for card in cards))
+            initial = self.window.player.state
+
+            self.window.advance_button.click()
+            self.assertEqual(cards[0].page_label.text(), "Página 0")
+            self.assertEqual(cards[0].bits_label.text(), "R: 1   M: 1")
+            self.assertEqual(cards[0].property("event_kind"), "load")
+            self.assertEqual(cards[0].event_label.text(), "Entrou página 0")
+
+            self.window.advance_button.click()
+            self.assertEqual(cards[0].property("event_kind"), "hit")
+            self.assertIn("Acessos: 2", cards[0].metadata_label.text())
+            self.window.advance_button.click()
+            self.assertEqual(cards[1].page_label.text(), "Página 1")
+            self.window.advance_button.click()
+            self.assertEqual(cards[0].page_label.text(), "Página 2")
+            self.assertEqual(cards[0].property("event_kind"), "replacement")
+            self.assertIn("Entrou página 2", cards[0].event_label.text())
+            self.assertIn("Saiu página 0", cards[0].event_label.text())
+            self.assertIn("Escrita em disco", cards[0].event_label.text())
+            self.assertEqual(self.window.step_label.text(), "Passo 4 de 4 — falta")
+            self.assertFalse(self.window.advance_button.isEnabled())
+
+            # O desenho volta ao snapshot recebido mesmo com o núcleo no fim.
+            self.window.frame_view.display(initial)
+            self.assertEqual([card.page_label.text() for card in cards], ["Vazio", "Vazio"])
+
+    def test_nru_reset_bits_come_from_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "nru.trace"
+            trace.write_text("1 W\n2\n3\n4\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("4")
+            self.window.algorithm_combo.setCurrentIndex(4)
+            self.window.load_button.click()
+            for _ in range(4):
+                self.window.advance_button.click()
+            cards = self.window.frame_view.frame_cards
+            self.assertTrue(all(card.bits_label.text().startswith("R: 0") for card in cards))
+            self.assertEqual(cards[0].bits_label.text(), "R: 0   M: 1")
+
+    def test_many_frames_remain_reachable_in_narrow_window(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "one.trace"
+            trace.write_text("1\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("40")
+            self.window.load_button.click()
+            self.window.resize(390, 420)
+            self.window.show()
+            self.app.processEvents()
+
+            cards = self.window.frame_view.frame_cards
+            self.assertEqual([card.frame_id for card in cards], list(range(40)))
+            scrollbar = self.window.frame_view.verticalScrollBar()
+            self.assertGreater(scrollbar.maximum(), 0)
+            self.window.frame_view.ensureWidgetVisible(cards[-1])
+            self.app.processEvents()
+            self.assertGreater(scrollbar.value(), 0)
+            self.assertTrue(self.window.load_button.isVisible())
+            self.assertTrue(self.window.advance_button.isVisible())
+
+    def test_changing_frame_count_clears_previous_visible_cards(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "one.trace"
+            trace.write_text("1\n2\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("2")
+            self.window.load_button.click()
+            self.window.show()
+            self.window.advance_button.click()
+            self.app.processEvents()
+
+            old_cards = self.window.frame_view.frame_cards
+            self.assertEqual(old_cards[0].page_label.text(), "Página 1")
+            self.window.frames_edit.setText("40")
+            self.window.load_button.click()
+            self.window.resize(390, 420)
+            self.app.processEvents()
+
+            new_cards = self.window.frame_view.frame_cards
+            self.assertEqual(len(new_cards), 40)
+            self.assertEqual(new_cards[0].page_label.text(), "Vazio")
+            self.assertFalse(old_cards[0].isVisible())
+            self.assertGreater(self.window.frame_view.verticalScrollBar().maximum(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
