@@ -20,7 +20,7 @@ class SimulatorCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Simulator([], True)
         with self.assertRaises(NotImplementedError):
-            Simulator([], 1, Algorithm.LFU)
+            Simulator([], 1, Algorithm.MFU)
 
         simulator = Simulator([], 3)
         self.assertFalse(simulator.has_next)
@@ -313,6 +313,29 @@ class SimulatorCoreTests(unittest.TestCase):
                 self.assertEqual(
                     (summary.page_faults, summary.evictions, summary.disk_writes), metrics
                 )
+
+    def test_lfu_reloaded_page_starts_new_count(self) -> None:
+        pages = (1, 2, 2, 2, 1, 1, 1, 3, 2, 4)
+        refs = [reference(page, step) for step, page in enumerate(pages, 1)]
+        simulator = Simulator(refs, 2, Algorithm.LFU)
+        steps = [simulator.advance() for _ in refs]
+
+        self.assertEqual([steps[0].frames[0].access_count, steps[1].frames[1].access_count], [1, 1])
+        self.assertEqual(steps[6].frames[0].access_count, 4)
+        self.assertEqual(steps[6].frames[1].access_count, 3)
+        self.assertEqual(steps[7].evicted_page_id, 2)
+        self.assertEqual((steps[8].evicted_page_id, steps[8].frames[1].access_count), (3, 1))
+        self.assertEqual(steps[9].evicted_page_id, 2)
+        self.assertEqual(steps[8].frames[1].access_count, 1)
+
+    def test_lfu_official_fault_counts(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "silberschatz2001.trace"
+        for frame_count, expected_faults in ((3, 13), (4, 9)):
+            with self.subTest(frames=frame_count):
+                simulator = Simulator(read_trace(trace), frame_count, Algorithm.LFU)
+                while simulator.has_next:
+                    simulator.advance(observe=False)
+                self.assertEqual(simulator.summary().page_faults, expected_faults)
 
 
 if __name__ == "__main__":

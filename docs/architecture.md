@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-10 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU, Ótimo, Clock e NRU; a seleção está em `policies.py`. LFU, MFU e interfaces continuam planejados.
+> Estado: US-01 a US-11 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU, Ótimo, Clock, NRU e LFU; a seleção está em `policies.py`. MFU e interfaces continuam planejados.
 
 ## 1. Escopo e fontes
 

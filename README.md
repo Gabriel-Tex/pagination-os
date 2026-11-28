@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-10 concluídas: os contratos, o leitor, os três traces oficiais, o núcleo e as políticas FIFO, LRU, Ótimo, Clock e NRU estão implementados. LFU, MFU, CLI e interface visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-11 concluídas: os contratos, o leitor, os três traces oficiais, o núcleo e as políticas FIFO, LRU, Ótimo, Clock, NRU e LFU estão implementados. MFU, CLI e interface visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -27,6 +27,8 @@ print(simulator.summary())
 ```
 
 Para executar NRU diretamente no núcleo, passe `algorithm=Algorithm.NRU` ao `Simulator` (importe `Algorithm` de `paging_simulator.core.models`). O reset dos bits `R` ocorre após cada quarta referência; `StepRecord.nru_reset` identifica esses passos.
+
+LFU também está disponível via `algorithm=Algorithm.LFU`. Seu contador começa em 1 a cada carga, cresce nos acertos e é descartado na evicção.
 
 ## Verificação atual
 

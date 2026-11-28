@@ -37,6 +37,12 @@ class _NruPage(_LoadedPage, Protocol):
     modified: bool
 
 
+class _FrequencyPage(_LoadedPage, Protocol):
+    """Contagem de acessos da residência atual."""
+
+    access_count: int
+
+
 @dataclass(frozen=True)
 class ClockSelection:
     """Resultado da varredura, sem modificar os frames de entrada."""
@@ -87,6 +93,20 @@ def select_nru_victim(frames: Sequence[_NruPage | None]) -> int:
 
     candidates = (
         (2 * page.referenced + page.modified, page.loaded_at, frame_id)
+        for frame_id, page in enumerate(frames)
+        if page is not None
+    )
+    try:
+        return min(candidates)[2]
+    except ValueError as exc:
+        raise ValueError("não há página residente para substituir") from exc
+
+
+def select_lfu_victim(frames: Sequence[_FrequencyPage | None]) -> int:
+    """Escolhe a menor contagem desde a carga, desempatando pela carga antiga."""
+
+    candidates = (
+        (page.access_count, page.loaded_at, frame_id)
         for frame_id, page in enumerate(frames)
         if page is not None
     )

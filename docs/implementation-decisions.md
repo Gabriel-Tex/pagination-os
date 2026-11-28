@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-10 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU, Ótimo, Clock e NRU estão em `paging_simulator/core/policies.py`. LFU, MFU e a matriz experimental completa continuam planejados.
+> Estado: US-01 a US-11 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU, Ótimo, Clock, NRU e LFU estão em `paging_simulator/core/policies.py`. MFU e a matriz experimental completa continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -109,6 +109,8 @@ Na US-08, Ótimo produziu **9/8 faltas** em `silberschatz2001.trace` e **7/6 fal
 Na US-09, Clock produziu **14/9 faltas** em `silberschatz2001.trace` com 3/4 frames e **8 faltas, 5 evicções e 3 escritas** em `escritas.trace` com 3 frames (`tests/test_simulator.py`). `ClockSelection` calcula a varredura em uma cópia dos bits `R`; o simulador limpa os bits visitados, substitui a vítima e move o ponteiro apenas durante a evicção. `StepRecord.cleared_reference_frames` preserva os frames percorridos, inclusive quando o frame da vítima recebeu segunda chance antes de ser substituído.
 
 Na US-10, NRU produziu **10/9 faltas** em `silberschatz2001.trace` com 3/4 frames e **9 faltas, 6 evicções e 2 escritas** em `escritas.trace` com 3 frames (`tests/test_simulator.py`). A seleção usa a menor classe `2·R + M` e desempata por `loaded_at`. O simulador limpa `R` após a transição dos passos múltiplos de quatro, antes de criar o snapshot; o `M` da página permanece. O mesmo teste confere resultados idênticos com observação desativada.
+
+Na US-11, LFU produziu **13/9 faltas** em `silberschatz2001.trace` com 3/4 frames (`tests/test_simulator.py`). A seleção compara `access_count` e depois `loaded_at`. O contador já era mantido pelo ciclo comum: a carga conta como primeiro acesso, acertos o incrementam e a evicção descarta `_ResidentPage`; um teste de recarga confirma que a nova residência começa em 1.
 
 Antes da entrega, acrescentar a este documento:
 

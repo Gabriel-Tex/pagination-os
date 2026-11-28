@@ -1,6 +1,6 @@
 # Instruções de desenvolvimento deste repositório
 
-Estado atual: **US-01 a US-10 implementadas**. Contratos, leitor, traces oficiais, transições, métricas, FIFO, LRU, Ótimo, Clock e NRU já existem; a seleção está em `paging_simulator/core/policies.py`. LFU, MFU, CLI e GUI continuam planejados. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
+Estado atual: **US-01 a US-11 implementadas**. Contratos, leitor, traces oficiais, transições, métricas, FIFO, LRU, Ótimo, Clock, NRU e LFU já existem; a seleção está em `paging_simulator/core/policies.py`. MFU, CLI e GUI continuam planejados. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
 
 ## Fontes e escopo
 

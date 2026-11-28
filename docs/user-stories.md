@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-10 concluídas; US-11 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-11 concluídas; US-12 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -143,6 +143,8 @@ US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisit
 **Critérios de aceite:** classes 0, 1, 2 e 3 têm a ordem prevista; o reset ocorre depois dos passos 4, 8, 12 etc., inclusive quando o passo é falta, e não limpa `M`; o snapshot desse passo já mostra `R = 0` após reset; Silberschatz produz 10 e 9 faltas com 3 e 4 frames; `escritas.trace` com 3 frames produz 9 faltas, 6 evicções e 2 escritas.
 
 ### US-11 — Executar LFU
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (menor contagem, desempate, contagem inicial, recarga sem herança e faltas oficiais; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar LFU, **para** comparar a remoção da página menos acessada desde sua carga.
 

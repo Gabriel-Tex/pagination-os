@@ -7,6 +7,7 @@ from paging_simulator.core.policies import (
     ClockSelection,
     select_clock_victim,
     select_fifo_victim,
+    select_lfu_victim,
     select_lru_victim,
     select_nru_victim,
     select_opt_victim,
@@ -67,6 +68,21 @@ class NruPolicyTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             select_nru_victim((None,))
+
+
+@dataclass(frozen=True)
+class FrequencyResident:
+    loaded_at: int
+    access_count: int
+
+
+class LfuPolicyTests(unittest.TestCase):
+    def test_least_frequency_precedes_age_and_tie_uses_oldest_load(self) -> None:
+        frames = (FrequencyResident(1, 3), FrequencyResident(5, 1), FrequencyResident(2, 1))
+        self.assertEqual(select_lfu_victim(frames), 2)
+        self.assertEqual(select_lfu_victim((None, FrequencyResident(5, 1))), 1)
+        with self.assertRaises(ValueError):
+            select_lfu_victim((None,))
 
 
 @dataclass(frozen=True)
