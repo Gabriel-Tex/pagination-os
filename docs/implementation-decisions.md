@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-12 implementadas. O núcleo contabiliza faltas, evicções e escritas com as sete políticas em `paging_simulator/core/policies.py`. Os resultados dos traces oficiais foram medidos diretamente no núcleo; CLI, GUI e experimento de localidade continuam planejados.
+> Estado: US-01 a US-13 implementadas. O núcleo contabiliza faltas, evicções e escritas com as sete políticas. As entradas CLI já executam o núcleo; formatação, verbose, GUI e experimento de localidade continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -81,7 +81,7 @@ O parser em `paging_simulator/trace.py` aceita número de página decimal não n
 
 Os arquivos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` transcrevem as cadeias de 20, 12 e 10 referências do enunciado. `tests/test_examples.py` confere sequência, tipo `R`/`W` e linhas de origem. Esses arquivos são dados de entrada para testes e demonstrações; nenhuma política usa uma cadeia fixa.
 
-`argparse` receberá `--algo`, `--frames`, `--trace` e `--verbose`. A CLI imprimirá uma linha por referência em verbose e depois o resumo com frames em ordem física. Na linha `page_ids` do resumo, `.` representa frame vazio; página `0` é impressa como `0`. Argumento ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e erro de arquivo terão mensagem e código de saída não zero, sem resumo parcial. `--gui` abrirá a janela; os campos da GUI fornecerão os mesmos três dados variáveis. O import de Qt será tardio.
+Desde US-13, `argparse` recebe `--algo`, `--frames`, `--trace` e `--verbose`. As duas entradas delegam ao mesmo `main`; `read_trace` valida o arquivo inteiro antes da execução. O ciclo usa `advance(observe=False)`, sem snapshots por passo. A saída ainda é o `Summary` bruto; formatação e impressão de passos pertencem às histórias seguintes. Na linha `page_ids` do resumo formatado, `.` representará frame vazio; página `0` será impressa como `0`. Argumento ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e erro de arquivo produzem mensagem e código de saída não zero, sem resumo parcial. `--gui` abrirá a janela futuramente; o import de Qt será tardio.
 
 O `Player` guardará registros apenas até o ponto mais avançado visitado. Voltar e reiniciar movem o cursor; avançar novamente reutiliza o registro guardado. A posição zero é o estado inicial vazio. Executar até o fim calcula os passos ainda ausentes usando o mesmo `Simulator`. Para manter a janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt. A GUI mostra todos os frames, evento do passo, entrada/vítima, bits e métricas, com área rolável quando necessário.
 

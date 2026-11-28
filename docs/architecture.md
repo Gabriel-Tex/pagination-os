@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-12 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; a seleção está em `policies.py`. CLI e GUI continuam planejadas.
+> Estado: US-01 a US-13 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI. Resumo formatado, verbose e GUI continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -84,7 +84,7 @@ O `Simulator` executa o ciclo comum: verifica se a página está residente; em a
 
 ### CLI obrigatória
 
-Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também poderá ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6.
+Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. Até US-14/US-15, a saída é o `Summary` bruto do núcleo e `--verbose` é aceito sem impressão por passo.
 
 O leitor aceita número de página decimal não negativo e acesso opcional `R`/`W`, sem distinguir maiúsculas de minúsculas. Aceita espaços ou tabs, linhas LF/CRLF, BOM UTF-8 no início do arquivo e acesso junto ao número (`7w`) ou separado (`7 W`). `#` inicia comentário de linha inteira ou ao fim de uma referência; linhas vazias são ignoradas. Essas variações têm interpretação única. Tokens restantes, acesso desconhecido, número negativo ou linha que não permita identificar uma única referência válida produzem erro claro com arquivo e linha. O trace inteiro é validado antes da simulação. Arquivo vazio é válido: o resumo tem zero referências, zero faltas e taxa `0.00%`.
 
@@ -100,7 +100,7 @@ PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com ve
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `paging_simulator/core/simulator.py`, `paging_simulator/core/policies.py`, `paging_simulator/trace.py`, os três traces oficiais em `examples/`, `tests/test_models.py`, `tests/test_trace.py`, `tests/test_examples.py`, `tests/test_simulator.py`, `tests/test_policies.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Também existem as duas entradas CLI, `paging_simulator/presentation/cli.py`, o núcleo, o leitor, os três traces oficiais e os testes correspondentes, inclusive `tests/test_cli.py`. `Player`, GUI e dependência gráfica continuam planejados.
 
 | Arquivo | Função |
 | --- | --- |

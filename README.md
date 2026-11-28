@@ -4,11 +4,11 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-12 concluídas: os contratos, o leitor, os três traces oficiais, o núcleo e as sete políticas estão implementados. CLI e interface visual ainda serão implementadas. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-13 concluídas: o núcleo com sete políticas e a entrada obrigatória de linha de comando estão implementados. O resumo formatado, o modo verbose e a interface visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
-Os exemplos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` reproduzem as três cadeias do enunciado. Antes da CLI existir, o leitor pode ser conferido diretamente:
+Os exemplos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` reproduzem as três cadeias do enunciado. O leitor também pode ser conferido diretamente:
 
 ```bash
 python3 -c 'from paging_simulator.trace import read_trace; print(read_trace("examples/belady.trace"))'
@@ -30,6 +30,15 @@ Para executar NRU diretamente no núcleo, passe `algorithm=Algorithm.NRU` ao `Si
 
 LFU e MFU também estão disponíveis via `algorithm=Algorithm.LFU` e `algorithm=Algorithm.MFU`. O contador começa em 1 a cada carga, cresce nos acertos e é descartado na evicção.
 
+## Execução por linha de comando
+
+```bash
+python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace
+python3 -m paging_simulator --algo nru --frames 4 --trace examples/belady.trace
+```
+
+Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames` recebe inteiro maior ou igual a 1 e `--trace` recebe o caminho de um arquivo informado pelo usuário. Nesta etapa a saída é o registro `Summary` do núcleo. A formatação final e a impressão por referência com `--verbose` pertencem às próximas histórias.
+
 ## Verificação atual
 
 Requer Python 3.10 ou superior. Os testes disponíveis usam somente a biblioteca padrão:
@@ -38,4 +47,4 @@ Requer Python 3.10 ou superior. Os testes disponíveis usam somente a biblioteca
 python3 -m unittest discover -s tests -v
 ```
 
-As instruções de execução da CLI e da GUI serão acrescentadas quando esses modos existirem.
+As instruções da GUI serão acrescentadas quando esse modo existir.

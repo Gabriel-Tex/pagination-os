@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-12 concluídas; US-13 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-13 concluídas; US-14 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -171,6 +171,8 @@ US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisit
 A CLI é a forma obrigatória de execução. Este épico pode começar após FIFO para obter uma execução de ponta a ponta; seus critérios finais exigem que os sete algoritmos estejam disponíveis.
 
 ### US-13 — Executar o programa pelos argumentos exigidos
+
+**Estado:** concluída. Evidência: `tests/test_cli.py` executa script e módulo sem `site-packages`, confere as sete políticas e um trace fora do repositório com três quantidades de frames (`python3 -m unittest discover -s tests -v`). A formatação do resumo e o comportamento de `--verbose` são US-14/US-15.
 
 **Como** professor, **quero** executar o simulador por linha de comando com algoritmo, frames e trace informados, **para** avaliá-lo com arquivos próprios.
 
