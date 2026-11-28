@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 e US-02 concluídas; US-03 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-03 concluídas; US-04 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -39,6 +39,8 @@ Entrega referências válidas e cenários reproduzíveis. O parser pode ser dese
 **Critérios de aceite:** `7`, `7 R`, `7 r` e `7r` são leituras; `1 W`, `1 w` e `1w` são escritas; tabs, espaços, LF, CRLF e BOM UTF-8 inicial são aceitos; linhas vazias e comentários `#` em linha inteira ou após uma referência são ignorados; número negativo, acesso desconhecido ou tokens que não formem uma única referência válida informam arquivo e linha e não produzem execução parcial; arquivo vazio produz sequência vazia válida; testes cobrem essas variações, tokens inválidos e arquivo inacessível.
 
 ### US-03 — Fornecer os três traces do enunciado
+
+**Estado:** concluída. Evidência: `tests/test_examples.py` (3 testes; `python3 -m unittest discover -s tests -v`).
 
 **Como** avaliador, **quero** os traces oficiais disponíveis como exemplos, **para** reproduzir os casos e conferir os resultados.
 

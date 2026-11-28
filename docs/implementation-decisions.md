@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 e US-02 implementadas; contratos de dados e leitor de trace já existem. A simulação e os resultados experimentais continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-03 implementadas; contratos, leitor de trace e exemplos oficiais já existem. A simulação e os resultados experimentais continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -77,6 +77,8 @@ O desempate por carga antiga segue a regra geral do enunciado. No Clock, a ordem
 ## 6. Entrada, apresentação e navegação
 
 O parser em `paging_simulator/trace.py` aceita número de página decimal não negativo e acesso `R`/`W` opcional, com `R` como padrão e letras sem distinção de caixa. Aceita tabs e espaços, LF/CRLF, BOM UTF-8 no início do arquivo, `7w` junto ao número e comentários iniciados por `#` em linha inteira ou após uma referência. São variações com interpretação única. Tokens desconhecidos, números negativos e linhas que não descrevam exatamente uma referência válida geram `TraceError` com caminho e linha. O arquivo inteiro é validado antes de devolver a tupla de referências, evitando resultados parciais. Falhas de leitura e de codificação também geram `TraceError` com caminho.
+
+Os arquivos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` transcrevem as cadeias de 20, 12 e 10 referências do enunciado. `tests/test_examples.py` confere sequência, tipo `R`/`W` e linhas de origem. Esses arquivos são dados de entrada para testes e demonstrações; nenhuma política usa uma cadeia fixa.
 
 `argparse` receberá `--algo`, `--frames`, `--trace` e `--verbose`. A CLI imprimirá uma linha por referência em verbose e depois o resumo com frames em ordem física. Na linha `page_ids` do resumo, `.` representa frame vazio; página `0` é impressa como `0`. Argumento ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e erro de arquivo terão mensagem e código de saída não zero, sem resumo parcial. `--gui` abrirá a janela; os campos da GUI fornecerão os mesmos três dados variáveis. O import de Qt será tardio.
 

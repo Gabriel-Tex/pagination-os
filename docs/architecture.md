@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: US-01 e US-02 implementadas; os tipos e o leitor `.trace` já existem. Os demais módulos abaixo continuam planejados.
+> Estado: US-01 a US-03 implementadas; os tipos, o leitor `.trace` e os três traces oficiais já existem. O núcleo de simulação e as interfaces continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -100,7 +100,7 @@ PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com ve
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `paging_simulator/trace.py`, `tests/test_models.py`, `tests/test_trace.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `paging_simulator/trace.py`, os três traces oficiais em `examples/`, `tests/test_models.py`, `tests/test_trace.py`, `tests/test_examples.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
 
 | Arquivo | Função |
 | --- | --- |
@@ -130,6 +130,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atual
 | `examples/localidade-baixa.trace` | Cadeia experimental com as mesmas páginas e frequências, mas acessos intercalados. |
 | `tests/test_trace.py` | Formato, comentários, padrão `R`, minúsculas, tabs, CRLF, BOM e erros com linha. |
 | `tests/test_models.py` | Contratos dos enums, distinção entre frame vazio e página zero, imutabilidade e dados de referência. |
+| `tests/test_examples.py` | Confere conteúdo, ordem e tipos de acesso dos três traces fornecidos no enunciado. |
 | `tests/test_policies.py` | Seleção e desempate de cada política, inclusive varredura circular do Clock. |
 | `tests/test_simulator.py` | Transições, limpeza periódica do NRU, invariantes, métricas, traces oficiais e resultados esperados do professor. |
 | `tests/test_cli.py` | Argumentos, resumo, verbose e execução sem dependência gráfica. |
