@@ -1,10 +1,10 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-22 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Verificações ampliadas e experimento de localidade continuam planejados.
+> Estado: US-01 a US-23 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. A GUI foi verificada com configurações variadas; o experimento de localidade e a revisão de entrega continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
-O enunciado em `context/description/descfinal2.pdf` exige código comentado e um documento que explique classes, estruturas de dados e padrões usados. Este é esse documento. `docs/architecture.md` mostra os arquivos e as fronteiras entre módulos; aqui ficam as razões das escolhas e, quando a simulação existir, seus resultados experimentais.
+O enunciado em `context/description/descfinal2.pdf` exige código comentado e um documento que explique classes, estruturas de dados e padrões usados. Este é esse documento. `docs/architecture.md` mostra os arquivos e as fronteiras entre módulos; aqui ficam as razões das escolhas e os resultados experimentais já medidos.
 
 O professor sugere uma estrutura por “bloco” com identificador e tamanho. Essa sugestão se aplica naturalmente à alocação contígua. Neste trabalho, a unidade simulada é a **página residente em um frame**, não um bloco variável. O identificador físico é o **índice do frame**; o identificador lógico é o **número da página**. Todas as páginas têm tamanho uniforme e o enunciado não fornece tamanho em bytes, por isso nenhum campo `size` participará das decisões de substituição. A estrutura equivalente para controle guarda página, frame e metadados de residência, uso e modificação.
 
@@ -21,9 +21,9 @@ O professor sugere uma estrutura por “bloco” com identificador e tamanho. Es
 
 A separação mantém o núcleo isolado da apresentação. O leitor de trace é um módulo compartilhado na raiz do pacote, e o `Player` pertence à apresentação; não há uma camada intermediária sem caso de uso próprio. A seleção de vítima funciona como uma **estratégia**, implementada por funções e um despacho por `Enum`, pois as sete regras compartilham o mesmo ciclo de falta/acerto. `Simulator` é o único responsável por aplicar transições; `Player` controla apenas qual registro já calculado a GUI exibe. Não há outros padrões de projeto necessários neste momento.
 
-## 3. Classes e registros planejados
+## 3. Classes e registros implementados
 
-`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO foi separada em uma função pura de `policies.py` na US-06. `Player` e `PlayerState` existem em `presentation/player.py`; a janela continua planejada. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
+`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO foi separada em uma função pura de `policies.py` na US-06. `Player` e `PlayerState` existem em `presentation/player.py`; a janela Qt está em `presentation/gui.py`. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
 
 | Classe ou registro | Campos essenciais | Responsabilidade |
 | --- | --- | --- |
@@ -91,9 +91,11 @@ Na US-21, `GuiWindow._display_state` passou a atualizar evento, métricas, ponte
 
 Na US-22, os quatro controles passaram a chamar `Player` e `_display_state` para manter mapa, evento e métricas da mesma posição. Botões nos limites são desabilitados. Voltar e reiniciar preservam o histórico; testes verificam que avançar novamente não chama o núcleo para registros já calculados. A execução completa usa `QTimer` com lotes de até 100 referências e atualiza a janela entre eles; **Parar** interrompe sem descartar o progresso. O timer é interrompido ao fechar a janela. Um teste com trace longo confirmou que o loop de eventos continua atendendo o botão **Parar** antes do fim. Capturas offscreen em largura normal e estreita foram inspecionadas após avanço e execução completa.
 
-Na US-17, `Player` passou a exigir um `Simulator` novo, armazenar um snapshot inicial vazio e calcular cada próximo `StepRecord` somente quando necessário. `PlayerState` reúne em um objeto congelado frames, evento, métricas e ponteiro da posição visível; na posição zero, o evento é ausente e todos os contadores são zero. O histórico guarda os próprios registros congelados do núcleo, sem copiar ou decidir vítimas. Na US-18, `back()` e `restart()` passaram a mover apenas o cursor; `advance()` reutiliza o próximo registro guardado após um retorno. `run_to_end()` acrescenta somente os registros ausentes e mostra o último passo. Assim, não há segunda simulação nem alteração de vítimas ao navegar. Testes confirmam restauração de bits, métricas e ponteiro, além da equivalência final com a CLI. Para manter a futura janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt.
+Na US-23, `tests/test_gui.py` comparou o resultado final da GUI com a CLI em 28 combinações: sete políticas em `silberschatz2001.trace` com 3 frames, `belady.trace` com 4, `escritas.trace` com 3 e um trace externo com 1. Foram confrontados residentes por frame, referências, faltas, taxa, evicções e escritas em disco. A inspeção offscreen percorreu manualmente as sete políticas em um trace externo com `N = 1` e em Belady com `N = 4`; no trace externo `0 W, 1, 0, 2`, cada política terminou com 4 faltas, 3 evicções, 1 escrita e a página 2 residente. Com `N = 40` e largura de 390 pixels, a rolagem alcançou o frame 39. A captura do trace externo mostrou a escrita da vítima modificada; os testes verificaram os bits. PySide6 6.12.0 e Python 3.12.3 foram usados nessa verificação; sem PySide6, os testes de GUI são pulados e a CLI executa sem a dependência.
 
-## 7. Evidência a preencher após a implementação
+Na US-17, `Player` passou a exigir um `Simulator` novo, armazenar um snapshot inicial vazio e calcular cada próximo `StepRecord` somente quando necessário. `PlayerState` reúne em um objeto congelado frames, evento, métricas e ponteiro da posição visível; na posição zero, o evento é ausente e todos os contadores são zero. O histórico guarda os próprios registros congelados do núcleo, sem copiar ou decidir vítimas. Na US-18, `back()` e `restart()` passaram a mover apenas o cursor; `advance()` reutiliza o próximo registro guardado após um retorno. `run_to_end()` acrescenta somente os registros ausentes e mostra o último passo. Assim, não há segunda simulação nem alteração de vítimas ao navegar. Testes confirmam restauração de bits, métricas e ponteiro, além da equivalência final com a CLI. A execução em lotes no loop de eventos do Qt foi implementada na US-22.
+
+## 7. Evidências e resultados
 
 Os números abaixo são valores de referência fornecidos pelo professor; `não fornecido` significa que o PDF não fixa aquele resultado:
 
@@ -154,9 +156,6 @@ No trace Belady, **FIFO, Clock e MFU** aumentaram de 9 para 10 faltas ao passar 
 
 Em `escritas.trace`, com 3 frames, o núcleo mediu os seguintes trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Ótimo `6/3/3`, Clock `8/5/3`, NRU `9/6/2`, LFU `8/5/2` e MFU `6/3/3`. O PDF fornece os trios de FIFO, LRU, Clock e NRU; os outros três são medições deste código. Para reproduzir, use o comando acima trocando a lista de arquivos por `('escritas.trace',)`, a lista de frames por `(3,)` e a última expressão por `(simulator.summary().page_faults, simulator.summary().evictions, simulator.summary().disk_writes)`.
 
-Ainda falta para a entrega:
-
-1. A versão de Python e PySide6 realmente testada e os comandos da CLI e GUI, quando implementadas.
-2. Um experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
+Ainda falta para a entrega o experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
 
 Ao alterar uma decisão, atualizar a descrição e a razão aqui, além de manter `docs/architecture.md` alinhado ao código existente.

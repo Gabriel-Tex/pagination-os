@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-22 concluídas; US-23 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-23 concluídas; US-24 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -299,6 +299,8 @@ A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser dese
 **Critérios de aceite:** cada avanço exibe uma referência; voltar e reiniciar restauram o estado mostrado sem recomputar políticas; executar até o fim para no último passo; comandos indisponíveis nos limites ficam desabilitados ou são inofensivos; após cada ação, mapa, passo e métricas representam o mesmo snapshot; a GUI permanece utilizável durante trace longo.
 
 ### US-23 — Verificar a GUI com configurações variadas
+
+**Estado:** concluída. Evidência: `tests/test_gui.py` confere a versão instalada de PySide6, os controles, bits e escrita com `W`, rolagem de 40 frames e igualdade de estado final e métricas entre GUI e CLI em 28 combinações (sete políticas × três traces oficiais e um trace externo com `N = 1`). Inspeção offscreen confirmou as sete políticas em trace externo e em Belady com `N = 4`; o frame 39 ficou acessível por rolagem em janela estreita. A suíte passou com e sem PySide6; a instalação opcional está no README.
 
 **Como** avaliador, **quero** que a visualização funcione com qualquer política, trace e `N` válido, **para** confiar que o bônus não depende dos exemplos fixos.
 

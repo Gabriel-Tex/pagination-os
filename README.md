@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-22 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. As verificações experimentais e de entrega continuam no backlog. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-23 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. A GUI foi verificada com traces de leitura e escrita, sete políticas, um frame e 40 frames. As verificações experimentais e de entrega continuam no backlog. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -73,10 +73,16 @@ Na janela, selecione um `.trace`, escolha uma das sete políticas, informe um in
 
 ## Verificação atual
 
-Requer Python 3.10 ou superior. Os testes disponíveis usam somente a biblioteca padrão:
+Requer Python 3.10 ou superior. A suíte usa `unittest` da biblioteca padrão:
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Os testes de GUI são executados quando PySide6 está instalado; os testes do núcleo e da CLI continuam disponíveis sem essa dependência.
+Para incluir os testes da GUI, instale a dependência opcional como mostrado acima e execute:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+`requirements-gui.txt` fixa PySide6 6.12.0, testado com Python 3.12.3. Sem PySide6, os testes gráficos são pulados; o núcleo e a CLI continuam disponíveis.

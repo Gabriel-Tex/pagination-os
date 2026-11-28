@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-22 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. As verificações ampliadas e os experimentos seguem no backlog.
+> Estado: US-01 a US-23 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. A GUI foi verificada com configurações variadas; os experimentos e a revisão de entrega seguem no backlog.
 
 ## 1. Escopo e fontes
 
@@ -136,14 +136,14 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As du
 | `tests/test_simulator.py` | Transições, limpeza periódica do NRU, invariantes, métricas, traces oficiais e resultados esperados do professor. |
 | `tests/test_cli.py` | Argumentos, resumo, verbose e execução sem dependência gráfica. |
 | `tests/test_player.py` | Confere avanço, volta, reinício, execução até o fim, reaproveitamento de snapshots, bits, ponteiro e equivalência com a CLI. |
-| `tests/test_gui.py` | Verificação focal dos controles e da apresentação, executada apenas quando Qt estiver instalado. |
+| `tests/test_gui.py` | Verificação dos controles, da apresentação e da equivalência final entre GUI e CLI nas sete políticas; executada quando Qt está instalado. |
 | `.gitignore` | Excluir caches Python, ambientes virtuais, builds, logs e arquivos locais; preservar traces, documentação e PDFs de contexto. |
 
 Os `__init__.py` só marcam os limites do pacote. Não se deve colocar regras de substituição neles. Se um módulo crescer a ponto de ocultar responsabilidades, ele pode ser dividido durante a implementação, com atualização desta tabela e justificativa em `docs/implementation-decisions.md`.
 
-## 7. Verificação planejada
+## 7. Verificação e experimentos planejados
 
-Testes usarão `unittest` da biblioteca padrão. O primeiro contrato é reproduzir exatamente as faltas indicadas pelo professor:
+Os testes usam `unittest` da biblioteca padrão. O primeiro contrato reproduz as faltas indicadas pelo professor:
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -152,8 +152,8 @@ Testes usarão `unittest` da biblioteca padrão. O primeiro contrato é reproduz
 | Belady / 3 | 9 | 10 | 7 | — | — | — | — |
 | Belady / 4 | 10 | 8 | 6 | — | — | — | — |
 
-Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Os testes já cobrem frames livres, desempates, sequências de `W`, limpeza de `R`, arquivo vazio e invariantes por passo; resta verificar a navegação visual.
+Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Os testes cobrem frames livres, desempates, sequências de `W`, limpeza de `R`, arquivo vazio e invariantes por passo. A navegação visual e a equivalência final entre GUI e CLI foram conferidas em US-22 e US-23.
 
-A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames já foi executada diretamente no núcleo e registrada no documento de decisões. A CLI já foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis; a apresentação visual será verificada nas histórias correspondentes.
+A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames já foi executada diretamente no núcleo e registrada no documento de decisões. A CLI foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis. A GUI foi verificada com os três traces de exemplo, trace externo, `N = 1` e rolagem com 40 frames.
 
 Para analisar o efeito da localidade mencionado no objetivo do enunciado, haverá ainda um par de traces experimentais com o mesmo comprimento, páginas e frequência de cada página, variando apenas a ordem dos acessos. Os sete algoritmos serão executados com o mesmo número de frames nos dois cenários; os resultados e a interpretação entrarão em `docs/implementation-decisions.md` depois da implementação.

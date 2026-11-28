@@ -11,6 +11,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 try:
+    from PySide6 import __version__ as qt_version
     from PySide6.QtWidgets import QApplication
     from PySide6.QtTest import QTest
 
@@ -19,6 +20,7 @@ except ModuleNotFoundError:
     QApplication = None
     GuiWindow = None
     QTest = None
+    qt_version = None
 
 from paging_simulator.core.models import Algorithm
 
@@ -386,6 +388,71 @@ class GuiConfigurationTests(unittest.TestCase):
             self.assertEqual(self.window.run_button.text(), "Executar até o fim")
             QTest.qWait(20)
             self.assertEqual(self.window.player.position, intermediate)
+
+    def test_pinned_qt_version_matches_tested_runtime(self) -> None:
+        requirements = Path(__file__).resolve().parents[1] / "requirements-gui.txt"
+        self.assertEqual(requirements.read_text(encoding="utf-8").strip(),
+                         f"PySide6=={qt_version}")
+
+    def test_seven_policies_match_cli_on_read_and_write_traces(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            external_trace = Path(directory) / "externo.trace"
+            external_trace.write_text("0 W\n1\n0\n2\n", encoding="utf-8")
+            cases = (
+                (root / "examples" / "silberschatz2001.trace", 3),
+                (root / "examples" / "belady.trace", 4),
+                (root / "examples" / "escritas.trace", 3),
+                (external_trace, 1),
+            )
+            for trace, frame_count in cases:
+                for index, algorithm in enumerate(Algorithm):
+                    with self.subTest(trace=trace.name, frames=frame_count, algorithm=algorithm):
+                        self.window.trace_edit.setText(str(trace))
+                        self.window.frames_edit.setText(str(frame_count))
+                        self.window.algorithm_combo.setCurrentIndex(index)
+                        self.window.load_button.click()
+                        self.assertEqual(self.window.player.position, 0)
+                        self.assertEqual(len(self.window.frame_view.frame_cards), frame_count)
+                        self.window.run_button.click()
+                        for _ in range(50):
+                            if self.window.player.position == self.window.player.total:
+                                break
+                            QTest.qWait(10)
+                        state = self.window.player.state
+                        self.assertEqual(state.position, state.total)
+
+                        cli = subprocess.run(
+                            [sys.executable, "-S", str(root / "pager.py"),
+                             "--algo", algorithm.value, "--frames", str(frame_count),
+                             "--trace", str(trace)],
+                            cwd=root,
+                            capture_output=True,
+                            text=True,
+                            check=False,
+                        )
+                        self.assertEqual(cli.returncode, 0, cli.stderr)
+                        summary = cli.stdout.splitlines()
+                        expected = {
+                            "Referências": state.position,
+                            "Faltas de página": state.page_faults,
+                            "Evicções": state.evictions,
+                            "Escritas em disco": state.disk_writes,
+                        }
+                        for label, value in expected.items():
+                            self.assertIn(f"{label}: {value}", summary)
+                        self.assertIn(f"Taxa de faltas: {state.fault_rate:.2f}%", summary)
+                        page_tokens = summary[-1].split(":", 1)[1].split()
+                        cli_pages = [None if token == "." else int(token) for token in page_tokens]
+                        gui_pages = [frame.page_id for frame in state.frames]
+                        self.assertEqual(gui_pages, cli_pages)
+                        self.assertEqual(
+                            [card.page_label.text() for card in self.window.frame_view.frame_cards],
+                            ["Vazio" if page is None else f"Página {page}" for page in cli_pages],
+                        )
+                        self.assertIn(f"Faltas: {state.page_faults}", self.window.metrics_label.text())
+                        self.assertIn(f"Escritas em disco: {state.disk_writes}",
+                                      self.window.metrics_label.text())
 
 
 if __name__ == "__main__":
