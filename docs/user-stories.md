@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-21 concluídas; US-22 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-22 concluídas; US-23 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -287,6 +287,8 @@ A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser dese
 **Critérios de aceite:** o passo zero mostra estado e métricas zerados; cada passo identifica se houve acerto ou falta; uma falta com evicção mostra página que entrou e saiu, e escrita quando a vítima era suja; o ponteiro é coerente com o snapshot do Clock; os números visuais coincidem com os registros do núcleo e com o resumo da CLI no fim.
 
 ### US-22 — Operar os controles de navegação
+
+**Estado:** concluída. Evidência: `tests/test_gui.py` com PySide6 6.12.0 verifica avanço, volta, reinício, histórico reaproveitado, limites, trace vazio, execução até o fim e interrupção de trace longo entre lotes. Capturas offscreen confirmaram controles visíveis em largura estreita e mapa, evento e métricas coerentes após as ações; a suíte passou com e sem Qt.
 
 **Como** usuário da GUI, **quero** avançar, voltar, reiniciar e executar tudo, **para** estudar ou completar a sequência no ritmo desejado.
 

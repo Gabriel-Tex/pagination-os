@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -35,6 +37,11 @@ class GuiWindow(QMainWindow):
         self.setWindowTitle("Simulador de substituição de páginas")
         self.resize(760, 560)
         self._player: Player | None = None
+        self._running = False
+        self._batch_size = 100
+        self._run_timer = QTimer(self)
+        self._run_timer.setInterval(0)
+        self._run_timer.timeout.connect(self._run_batch)
 
         central = QWidget(self)
         self.setCentralWidget(central)
@@ -96,11 +103,31 @@ class GuiWindow(QMainWindow):
         details_layout.addWidget(self.metrics_label)
         layout.addWidget(details)
 
-        self.advance_button = QPushButton("Avançar uma referência", central)
+        navigation = QHBoxLayout()
+        self.back_button = QPushButton("Voltar", central)
+        self.back_button.setObjectName("back_button")
+        self.back_button.setEnabled(False)
+        self.back_button.clicked.connect(self.back_one)
+        navigation.addWidget(self.back_button)
+
+        self.advance_button = QPushButton("Avançar", central)
         self.advance_button.setObjectName("advance_button")
         self.advance_button.setEnabled(False)
         self.advance_button.clicked.connect(self.advance_one)
-        layout.addWidget(self.advance_button)
+        navigation.addWidget(self.advance_button)
+
+        self.run_button = QPushButton("Executar até o fim", central)
+        self.run_button.setObjectName("run_button")
+        self.run_button.setEnabled(False)
+        self.run_button.clicked.connect(self.toggle_run)
+        navigation.addWidget(self.run_button)
+
+        self.restart_button = QPushButton("Reiniciar", central)
+        self.restart_button.setObjectName("restart_button")
+        self.restart_button.setEnabled(False)
+        self.restart_button.clicked.connect(self.restart)
+        navigation.addWidget(self.restart_button)
+        layout.addLayout(navigation)
 
         self.frame_view = FrameView(central)
         layout.addWidget(self.frame_view, 1)
@@ -123,6 +150,8 @@ class GuiWindow(QMainWindow):
     def load_simulation(self) -> None:
         """Valida os campos e substitui a execução somente após leitura completa."""
 
+        if self._running:
+            return
         path = self.trace_edit.text()
         if not path.strip():
             self._show_error("Informe o caminho de um arquivo .trace.")
@@ -184,13 +213,77 @@ class GuiWindow(QMainWindow):
             f"   |   Escritas em disco: {state.disk_writes}"
         )
         self.frame_view.display(state)
+        self._sync_controls(state)
+
+    def _sync_controls(self, state: PlayerState) -> None:
+        """Habilita ações conforme cursor e execução em lote."""
+
+        if self._running:
+            self.load_button.setEnabled(False)
+            self.back_button.setEnabled(False)
+            self.advance_button.setEnabled(False)
+            self.restart_button.setEnabled(False)
+            self.run_button.setEnabled(True)
+            self.run_button.setText("Parar")
+            return
+        self.load_button.setEnabled(True)
+        self.back_button.setEnabled(state.position > 0)
         self.advance_button.setEnabled(state.position < state.total)
+        self.run_button.setEnabled(state.position < state.total)
+        self.run_button.setText("Executar até o fim")
+        self.restart_button.setEnabled(state.position > 0)
 
     def advance_one(self) -> None:
         """Mostra o próximo registro do Player carregado."""
 
-        if self._player is not None:
+        if self._player is not None and not self._running:
             self._display_state(self._player.advance())
+
+    def back_one(self) -> None:
+        """Restaura o registro anterior sem reexecutar o núcleo."""
+
+        if self._player is not None and not self._running:
+            self._display_state(self._player.back())
+
+    def restart(self) -> None:
+        """Mostra novamente a origem, preservando o histórico calculado."""
+
+        if self._player is not None and not self._running:
+            self._display_state(self._player.restart())
+
+    def toggle_run(self) -> None:
+        """Inicia ou interrompe a execução em lotes pelo loop do Qt."""
+
+        if self._running:
+            self._run_timer.stop()
+            self._running = False
+            if self._player is not None:
+                self._display_state(self._player.state)
+        elif self._player is not None and self._player.position < self._player.total:
+            self._running = True
+            self._sync_controls(self._player.state)
+            self._run_timer.start()
+
+    def _run_batch(self) -> None:
+        """Avança até um lote e devolve o controle ao loop de eventos do Qt."""
+
+        if not self._running or self._player is None:
+            return
+        for _ in range(self._batch_size):
+            if self._player.position >= self._player.total:
+                break
+            self._player.advance()
+        if self._player.position >= self._player.total:
+            self._run_timer.stop()
+            self._running = False
+        self._display_state(self._player.state)
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        """Interrompe o timer quando a janela é fechada."""
+
+        self._run_timer.stop()
+        self._running = False
+        super().closeEvent(event)
 
 
 def run_gui() -> int:

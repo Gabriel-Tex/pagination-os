@@ -6,16 +6,19 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 try:
     from PySide6.QtWidgets import QApplication
+    from PySide6.QtTest import QTest
 
     from paging_simulator.presentation.gui import GuiWindow
 except ModuleNotFoundError:
     QApplication = None
     GuiWindow = None
+    QTest = None
 
 from paging_simulator.core.models import Algorithm
 
@@ -261,6 +264,128 @@ class GuiConfigurationTests(unittest.TestCase):
             for _ in range(4):
                 self.window.advance_button.click()
             self.assertIn("bits R limpos após a referência", self.window.event_label.text())
+
+    def test_navigation_restores_same_frames_event_and_metrics_without_recomputation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "navigate.trace"
+            trace.write_text("0 W\n1\n0\n2\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("2")
+            self.window.load_button.click()
+            player = self.window.player
+
+            self.assertFalse(self.window.back_button.isEnabled())
+            self.assertFalse(self.window.restart_button.isEnabled())
+            self.assertTrue(self.window.advance_button.isEnabled())
+            self.assertTrue(self.window.run_button.isEnabled())
+
+            self.window.advance_button.click()
+            first = player.state
+            self.window.advance_button.click()
+            second = player.state
+            self.assertEqual(player.position, 2)
+            self.assertTrue(self.window.back_button.isEnabled())
+            self.window.back_button.click()
+            self.assertEqual(player.state, first)
+            self.assertEqual(self.window.frame_view.frame_cards[0].page_label.text(), "Página 0")
+            self.assertEqual(self.window.frame_view.frame_cards[1].page_label.text(), "Vazio")
+            self.assertIn("Referências: 1", self.window.metrics_label.text())
+            self.assertIn("Página 0 · acesso W", self.window.event_label.text())
+
+            with patch.object(player._simulator, "advance", wraps=player._simulator.advance) as advance:
+                self.window.advance_button.click()
+                self.assertIs(player.state.record, second.record)
+                self.window.restart_button.click()
+                self.assertEqual(player.position, 0)
+                self.assertTrue(all(card.page_label.text() == "Vazio"
+                                    for card in self.window.frame_view.frame_cards))
+                self.assertIn("Taxa de faltas: 0.00%", self.window.metrics_label.text())
+                self.assertEqual(self.window.event_label.text(), "Aguardando a primeira referência.")
+                self.window.advance_button.click()
+                self.assertIs(player.state.record, first.record)
+                advance.assert_not_called()
+            self.assertTrue(self.window.back_button.isEnabled())
+
+    def test_run_to_end_stops_at_last_step_and_reuses_cached_history(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        trace = root / "examples" / "silberschatz2001.trace"
+        self.window.trace_edit.setText(str(trace))
+        self.window.algorithm_combo.setCurrentIndex(1)  # LRU
+        self.window.frames_edit.setText("3")
+        self.window.load_button.click()
+        player = self.window.player
+        self.window.advance_button.click()
+        self.window.advance_button.click()
+        self.window.back_button.click()
+
+        self.window.run_button.click()
+        QTest.qWait(100)
+        self.assertEqual(player.position, 20)
+        self.assertEqual(player.cached_steps, 20)
+        self.assertEqual(self.window.step_label.text(), "Passo 20 de 20 — acerto")
+        self.assertIn("Faltas: 12", self.window.metrics_label.text())
+        self.assertIn("Taxa de faltas: 60.00%", self.window.metrics_label.text())
+        self.assertEqual(
+            [card.page_label.text() for card in self.window.frame_view.frame_cards],
+            ["Página 1", "Página 0", "Página 7"],
+        )
+        self.assertFalse(self.window.advance_button.isEnabled())
+        self.assertFalse(self.window.run_button.isEnabled())
+        self.assertTrue(self.window.back_button.isEnabled())
+        self.assertTrue(self.window.restart_button.isEnabled())
+
+        self.window.back_button.click()
+        self.assertEqual(player.position, 19)
+        self.assertIn("Referências: 19", self.window.metrics_label.text())
+        with patch.object(player._simulator, "advance", wraps=player._simulator.advance) as advance:
+            self.window.run_button.click()
+            QTest.qWait(50)
+            self.assertEqual(player.position, 20)
+            advance.assert_not_called()
+        self.window.restart_button.click()
+        self.assertEqual(player.position, 0)
+        self.assertEqual(self.window.step_label.text(), "Passo 0 de 20")
+
+    def test_empty_trace_disables_navigation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "empty.trace"
+            trace.write_text("# vazio\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.load_button.click()
+            self.assertEqual((self.window.player.position, self.window.player.total), (0, 0))
+            for button in (self.window.back_button, self.window.advance_button,
+                           self.window.run_button, self.window.restart_button):
+                self.assertFalse(button.isEnabled())
+            self.window.back_one()
+            self.window.advance_one()
+            self.window.restart()
+            self.window.toggle_run()
+            self.assertEqual(self.window.player.position, 0)
+
+    def test_long_run_yields_to_events_and_can_be_stopped(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "long.trace"
+            trace.write_text("0\n1\n" * 2500, encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("1")
+            self.window.load_button.click()
+            self.window._batch_size = 5
+            self.window.run_button.click()
+            self.assertEqual(self.window.player.position, 0)
+            self.assertTrue(self.window._running)
+            self.assertEqual(self.window.run_button.text(), "Parar")
+            self.assertFalse(self.window.load_button.isEnabled())
+
+            QTest.qWait(20)
+            intermediate = self.window.player.position
+            self.assertGreater(intermediate, 0)
+            self.assertLess(intermediate, self.window.player.total)
+            self.window.run_button.click()
+            self.assertFalse(self.window._running)
+            self.assertTrue(self.window.load_button.isEnabled())
+            self.assertEqual(self.window.run_button.text(), "Executar até o fim")
+            QTest.qWait(20)
+            self.assertEqual(self.window.player.position, intermediate)
 
 
 if __name__ == "__main__":
