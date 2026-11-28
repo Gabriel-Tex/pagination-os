@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-17 concluídas: o núcleo com sete políticas, a CLI e o avanço incremental do `Player` estão implementados. Voltar, reiniciar, executar até o fim e a janela visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-18 concluídas: o núcleo com sete políticas, a CLI e a navegação do `Player` estão implementados. A janela visual ainda será implementada. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -44,7 +44,7 @@ Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames
 
 ## Navegação programática
 
-O `Player` usa o mesmo núcleo e ainda não abre uma janela. Cada chamada a `advance()` calcula uma referência e devolve um `PlayerState` imutável com frames, evento e métricas da posição visível:
+O `Player` usa o mesmo núcleo e ainda não abre uma janela. `advance()` mostra a próxima referência; `back()` volta um passo; `restart()` mostra a posição zero; `run_to_end()` conclui a execução. Cada método devolve um `PlayerState` imutável com frames, evento e métricas da posição visível. Voltar e reiniciar preservam os registros já calculados:
 
 ```python
 from paging_simulator.core.simulator import Simulator
@@ -54,6 +54,9 @@ from paging_simulator.trace import read_trace
 player = Player(Simulator(read_trace("examples/escritas.trace"), frame_count=3))
 state = player.advance()
 print(state.position, state.frames, state.record)
+print(player.back().position)
+print(player.run_to_end().page_faults)
+print(player.restart().position)
 ```
 
 ## Verificação atual

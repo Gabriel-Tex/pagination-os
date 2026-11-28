@@ -90,9 +90,37 @@ class Player:
 
         if self._position < self.total:
             if self._position == len(self._history):
-                record = self._simulator.advance()
-                if record is None:
-                    raise RuntimeError("simulador terminou antes do total de referências")
-                self._history.append(record)
+                self._calculate_next()
+            # Após voltar, o próximo registro já está no histórico: o núcleo
+            # continua na posição mais distante já calculada e não é refeito.
             self._position += 1
         return self.state
+
+    def back(self) -> PlayerState:
+        """Mostra o passo anterior sem reexecutar a simulação."""
+
+        if self._position > 0:
+            self._position -= 1
+        return self.state
+
+    def restart(self) -> PlayerState:
+        """Mostra os frames iniciais sem apagar os snapshots calculados."""
+
+        self._position = 0
+        return self.state
+
+    def run_to_end(self) -> PlayerState:
+        """Calcula somente os registros ausentes e mostra o último passo."""
+
+        while len(self._history) < self.total:
+            self._calculate_next()
+        self._position = self.total
+        return self.state
+
+    def _calculate_next(self) -> None:
+        """Acrescenta exatamente o próximo registro produzido pelo núcleo."""
+
+        record = self._simulator.advance()
+        if record is None:
+            raise RuntimeError("simulador terminou antes do total de referências")
+        self._history.append(record)

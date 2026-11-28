@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-17 implementadas. O núcleo e a CLI estão funcionais; `Player` avança e guarda snapshots imutáveis para a apresentação. Retorno, reinício, execução completa, GUI e experimento de localidade continuam planejados.
+> Estado: US-01 a US-18 implementadas. O núcleo e a CLI estão funcionais; `Player` navega por snapshots imutáveis. GUI e experimento de localidade continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -23,7 +23,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 
 ## 3. Classes e registros planejados
 
-`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO foi separada em uma função pura de `policies.py` na US-06. `Player` e a janela continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
+`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO foi separada em uma função pura de `policies.py` na US-06. `Player` e `PlayerState` existem em `presentation/player.py`; a janela continua planejada. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
 
 | Classe ou registro | Campos essenciais | Responsabilidade |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 | `Simulator` | Frames, índice de residentes, referência atual, contadores e dados da política | Aplicar uma referência por vez, emitir `StepRecord` quando solicitado e fornecer `Summary`. |
 | `ClockSelection` | Vítima, frames com `R` limpo, próximo ponteiro | Resultado imutável da varredura Clock; o simulador aplica as alterações após receber a decisão. Implementado. |
 | `Player` | `Simulator`, lista de registros já calculados e cursor | Avançar, voltar, reiniciar e executar até o fim na GUI, reaproveitando snapshots. |
+| `PlayerState` | Posição, total, frames, registro, métricas e ponteiro | Snapshot imutável da posição exibida, inclusive a origem com frames vazios. |
 | Janela Qt e widget de frames | Controles, rótulos e representação visual dos `FrameState` | Exibir a execução e receber ações do usuário; não selecionar vítimas. |
 
 `_ResidentPage` é um nome interno proposto, não uma nova entidade do sistema operacional. `FrameState` é a **estrutura de controle por frame** correspondente à sugestão do professor de registrar informações por bloco: contém o ID físico (`frame_id`), o ID lógico (`page_id`) e metadados de residência. Os campos referentes à residência ficam ausentes quando o frame está vazio. O tamanho da página não aparece como campo porque é uniforme, não foi fornecido em bytes e não afeta nenhuma política ou métrica pedida. O frame é identificado pelo índice de `0` a `N-1`.
@@ -83,7 +84,7 @@ Os arquivos `examples/silberschatz2001.trace`, `examples/belady.trace` e `exampl
 
 Desde US-13, `argparse` recebe `--algo`, `--frames`, `--trace` e `--verbose`. As duas entradas delegam ao mesmo `main`; `read_trace` valida o arquivo inteiro antes da execução. O ciclo de resumo usa `advance(observe=False)`, sem snapshots por passo. Na US-14, `format_summary` passou a apresentar métricas com os rótulos do enunciado, taxa com duas casas e `frame_ids`/`page_ids` alinhados por índice físico. Na linha `page_ids`, `.` representa frame vazio; página `0` aparece como `0`. Um teste observa apenas uma chamada a `frame_states`, ao construir o resumo final. Na US-15, o ramo verbose usa `advance()` e imprime `format_step(record)` antes do resumo. O registro já contém frames, resultado, vítima e escrita; a CLI não refaz decisões. Leituras preservam o formato do exemplo do PDF, e escritas recebem sufixo `W` no campo `ref`. Na US-16, o parser ganhou ajuda explícita para os argumentos. `argparse` rejeita opções ausentes, algoritmo desconhecido e `N` inválido; falhas de leitura ou formato do trace são convertidas em `parser.error`. Esses casos saem com código 2, mensagem no stderr e nenhum resumo ou passo parcial no stdout. `tests/test_cli.py` também verifica trace vazio válido e erro de formato com caminho e linha. `--gui` abrirá a janela futuramente; o import de Qt será tardio.
 
-Na US-17, `Player` passou a exigir um `Simulator` novo, armazenar um snapshot inicial vazio e calcular cada próximo `StepRecord` somente quando necessário. `PlayerState` reúne em um objeto congelado frames, evento, métricas e ponteiro da posição visível; na posição zero, o evento é ausente e todos os contadores são zero. O histórico guarda os próprios registros congelados do núcleo, sem copiar ou decidir vítimas. Voltar, reiniciar e executar até o fim ainda serão adicionados na US-18. Para manter a futura janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt.
+Na US-17, `Player` passou a exigir um `Simulator` novo, armazenar um snapshot inicial vazio e calcular cada próximo `StepRecord` somente quando necessário. `PlayerState` reúne em um objeto congelado frames, evento, métricas e ponteiro da posição visível; na posição zero, o evento é ausente e todos os contadores são zero. O histórico guarda os próprios registros congelados do núcleo, sem copiar ou decidir vítimas. Na US-18, `back()` e `restart()` passaram a mover apenas o cursor; `advance()` reutiliza o próximo registro guardado após um retorno. `run_to_end()` acrescenta somente os registros ausentes e mostra o último passo. Assim, não há segunda simulação nem alteração de vítimas ao navegar. Testes confirmam restauração de bits, métricas e ponteiro, além da equivalência final com a CLI. Para manter a futura janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt.
 
 ## 7. Evidência a preencher após a implementação
 

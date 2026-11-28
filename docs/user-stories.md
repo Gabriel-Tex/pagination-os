@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-17 concluídas; US-18 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-18 concluídas; US-19 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -235,6 +235,8 @@ Este épico depende dos registros do núcleo, mas não da CLI nem de Qt. Ele pre
 **Critérios de aceite:** um avanço corresponde a uma única referência válida; posição zero tem `N` frames vazios e contadores zerados; avançar no fim não altera o estado nem cria passo extra; o histórico de um passo preserva bits, página, frame, métricas e ponteiro da política; o `Player` não contém critérios de vítima.
 
 ### US-18 — Voltar, reiniciar e executar até o fim
+
+**Estado:** concluída. Evidência: `tests/test_player.py` verifica limites, restauração de bits, métricas e ponteiro, reutilização de registros sem novas chamadas ao núcleo, execução somente dos passos ausentes, trace vazio, sete políticas e equivalência final com a CLI (`python3 -m unittest discover -s tests -v`).
 
 **Como** usuário da visualização, **quero** rever passos e concluir rapidamente a execução, **para** comparar causas e resultado final.
 

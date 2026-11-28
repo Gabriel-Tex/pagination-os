@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-17 implementadas. O núcleo processa as sete políticas; a CLI oferece resumo, verbose e validação. `Player` avança e conserva snapshots para a futura GUI. Voltar, reiniciar, executar até o fim e a janela continuam planejados.
+> Estado: US-01 a US-18 implementadas. O núcleo processa as sete políticas; a CLI oferece resumo, verbose e validação. `Player` avança, volta, reinicia e executa até o fim usando snapshots imutáveis. A janela continua planejada.
 
 ## 1. Escopo e fontes
 
@@ -119,7 +119,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `paging_simulator/core/simulator.py` | Mantém frames, mapa de residentes, posições futuras, ponteiro Clock e contadores; aplica referências e entrega passos/resumo. Testes ou diagnóstico verificam invariantes completas. |
 | `paging_simulator/trace.py` | Lê e valida `.trace` para CLI e GUI, preserva números de linha e relata erros de entrada. |
 | `paging_simulator/presentation/__init__.py` | Delimita as saídas textuais e gráficas. |
-| `paging_simulator/presentation/player.py` | Avanço e cache incremental de `StepRecord`, estado imutável para exibição e cursor de navegação; não importa Qt nem implementa políticas. Voltar e executar até o fim seguem planejados. |
+| `paging_simulator/presentation/player.py` | Avanço, volta, reinício e execução até o fim sobre um cache incremental de `StepRecord`; expõe estado imutável, sem importar Qt nem implementar políticas. |
 | `paging_simulator/presentation/cli.py` | Processa argumentos, executa a simulação e formata verbose/resumo. A ativação da GUI ainda será adicionada. |
 | `paging_simulator/presentation/gui.py` | Constrói a janela, recebe comandos de navegação, seleciona trace/algoritmo/frames e apresenta estado e métricas. |
 | `paging_simulator/presentation/frame_view.py` | Widget de frames e destaques por passo; recebe somente snapshots e eventos para desenhar. |
@@ -135,7 +135,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `tests/test_policies.py` | Seleção e desempate de cada política, inclusive varredura circular do Clock. |
 | `tests/test_simulator.py` | Transições, limpeza periódica do NRU, invariantes, métricas, traces oficiais e resultados esperados do professor. |
 | `tests/test_cli.py` | Argumentos, resumo, verbose e execução sem dependência gráfica. |
-| `tests/test_player.py` | Confere avanço, snapshots e fim da execução; os testes de voltar, executar até o fim e reiniciar serão adicionados na US-18. |
+| `tests/test_player.py` | Confere avanço, volta, reinício, execução até o fim, reaproveitamento de snapshots, bits, ponteiro e equivalência com a CLI. |
 | `tests/test_gui.py` | Verificação focal dos controles e da apresentação, executada apenas quando Qt estiver instalado. |
 | `.gitignore` | Excluir caches Python, ambientes virtuais, builds, logs e arquivos locais; preservar traces, documentação e PDFs de contexto. |
 
