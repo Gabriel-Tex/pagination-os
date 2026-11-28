@@ -1,6 +1,8 @@
 """Controles da janela visual, executados quando PySide6 está instalado."""
 
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -189,6 +191,76 @@ class GuiConfigurationTests(unittest.TestCase):
             self.assertEqual(new_cards[0].page_label.text(), "Vazio")
             self.assertFalse(old_cards[0].isVisible())
             self.assertGreater(self.window.frame_view.verticalScrollBar().maximum(), 0)
+
+    def test_event_and_metrics_match_cli_through_dirty_evictions(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        trace = root / "examples" / "escritas.trace"
+        self.window.trace_edit.setText(str(trace))
+        self.window.frames_edit.setText("3")
+        self.window.load_button.click()
+
+        self.assertEqual(self.window.step_label.text(), "Passo 0 de 10")
+        self.assertEqual(self.window.event_label.text(), "Aguardando a primeira referência.")
+        self.assertIn("Referências: 0", self.window.metrics_label.text())
+        self.assertIn("Faltas: 0", self.window.metrics_label.text())
+        self.assertIn("Taxa de faltas: 0.00%", self.window.metrics_label.text())
+        self.assertTrue(self.window.clock_label.isHidden())
+
+        self.window.advance_button.click()
+        self.assertIn("Página 1 · acesso W", self.window.event_label.text())
+        self.assertIn("entrou página 1 no frame 0", self.window.event_label.text())
+        for _ in range(4):
+            self.window.advance_button.click()
+        self.assertIn("saiu página 1", self.window.event_label.text())
+        self.assertIn("escrita em disco", self.window.event_label.text())
+
+        while self.window.advance_button.isEnabled():
+            self.window.advance_button.click()
+        result = subprocess.run(
+            [sys.executable, "-S", str(root / "pager.py"),
+             "--algo", "fifo", "--frames", "3", "--trace", str(trace)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.window.step_label.text(), "Passo 10 de 10 — acerto")
+        self.assertIn("Referências: 10", self.window.metrics_label.text())
+        self.assertIn("Faltas: 6", self.window.metrics_label.text())
+        self.assertIn("Taxa de faltas: 60.00%", self.window.metrics_label.text())
+        self.assertIn("Evicções: 3", self.window.metrics_label.text())
+        self.assertIn("Escritas em disco: 3", self.window.metrics_label.text())
+        for line in ("Referências: 10", "Faltas de página: 6", "Taxa de faltas: 60.00%",
+                     "Evicções: 3", "Escritas em disco: 3"):
+            self.assertIn(line, result.stdout)
+
+    def test_clock_pointer_and_nru_reset_follow_visible_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "clock.trace"
+            trace.write_text("1\n2\n3\n4\n2\n5\n", encoding="utf-8")
+            self.window.trace_edit.setText(str(trace))
+            self.window.frames_edit.setText("3")
+            self.window.algorithm_combo.setCurrentIndex(3)  # Clock
+            self.window.load_button.click()
+            self.assertEqual(self.window.clock_label.text(), "Ponteiro Clock: 0")
+            for _ in range(4):
+                self.window.advance_button.click()
+            self.assertEqual(self.window.clock_label.text(), "Ponteiro Clock: 1")
+            self.assertEqual(self.window.player.state.clock_hand, 1)
+            self.window.advance_button.click()
+            self.window.advance_button.click()
+            self.assertEqual(self.window.clock_label.text(), "Ponteiro Clock: 0")
+            self.assertEqual(self.window.player.state.clock_hand, 0)
+
+            trace.write_text("1 W\n2\n3\n4\n", encoding="utf-8")
+            self.window.algorithm_combo.setCurrentIndex(4)  # NRU
+            self.window.frames_edit.setText("4")
+            self.window.load_button.click()
+            self.assertTrue(self.window.clock_label.isHidden())
+            for _ in range(4):
+                self.window.advance_button.click()
+            self.assertIn("bits R limpos após a referência", self.window.event_label.text())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Instruções de desenvolvimento deste repositório
 
-Estado atual: **US-01 a US-20 implementadas**. Contratos, leitor, traces oficiais, transições, métricas, as sete políticas, a CLI, o `Player` e a GUI com seleção e mapa rolável dos frames já existem; a seleção está em `paging_simulator/core/policies.py`. Painel completo de eventos e métricas e demais controles visuais continuam planejados. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
+Estado atual: **US-01 a US-21 implementadas**. Contratos, leitor, traces oficiais, transições, métricas, as sete políticas, a CLI, o `Player` e a GUI com mapa, evento e métricas do passo já existem; a seleção está em `paging_simulator/core/policies.py`. Voltar, reiniciar e executar até o fim na janela continuam planejados. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
 
 ## Fontes e escopo
 

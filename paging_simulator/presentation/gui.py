@@ -77,9 +77,24 @@ class GuiWindow(QMainWindow):
         self.error_label.setWordWrap(True)
         layout.addWidget(self.error_label)
 
-        self.step_label = QLabel("Selecione um trace e carregue a simulação.", central)
+        details = QGroupBox("Passo e métricas", central)
+        details_layout = QVBoxLayout(details)
+        self.step_label = QLabel("Selecione um trace e carregue a simulação.", details)
         self.step_label.setObjectName("step_label")
-        layout.addWidget(self.step_label)
+        details_layout.addWidget(self.step_label)
+        self.event_label = QLabel("", details)
+        self.event_label.setObjectName("event_label")
+        self.event_label.setWordWrap(True)
+        details_layout.addWidget(self.event_label)
+        self.clock_label = QLabel("", details)
+        self.clock_label.setObjectName("clock_label")
+        self.clock_label.hide()
+        details_layout.addWidget(self.clock_label)
+        self.metrics_label = QLabel("", details)
+        self.metrics_label.setObjectName("metrics_label")
+        self.metrics_label.setWordWrap(True)
+        details_layout.addWidget(self.metrics_label)
+        layout.addWidget(details)
 
         self.advance_button = QPushButton("Avançar uma referência", central)
         self.advance_button.setObjectName("advance_button")
@@ -142,9 +157,32 @@ class GuiWindow(QMainWindow):
 
         if state.record is None:
             self.step_label.setText(f"Passo {state.position} de {state.total}")
+            self.event_label.setText("Aguardando a primeira referência.")
         else:
-            result = "acerto" if state.record.hit else "falta"
+            record = state.record
+            result = "acerto" if record.hit else "falta"
             self.step_label.setText(f"Passo {state.position} de {state.total} — {result}")
+            event = f"Página {record.reference.page_id} · acesso {record.reference.access.value} · "
+            if record.hit:
+                event += f"acerto no frame {record.frame_id}"
+            else:
+                event += f"falta: entrou página {record.loaded_page_id} no frame {record.frame_id}"
+                if record.evicted_page_id is not None:
+                    event += f" · saiu página {record.evicted_page_id}"
+                if record.disk_write:
+                    event += " · escrita em disco"
+            if record.nru_reset:
+                event += " · bits R limpos após a referência"
+            self.event_label.setText(event)
+        self.clock_label.setVisible(state.clock_hand is not None)
+        if state.clock_hand is not None:
+            self.clock_label.setText(f"Ponteiro Clock: {state.clock_hand}")
+        self.metrics_label.setText(
+            f"Referências: {state.position}   |   Faltas: {state.page_faults}"
+            f"   |   Taxa de faltas: {state.fault_rate:.2f}%"
+            f"   |   Evicções: {state.evictions}"
+            f"   |   Escritas em disco: {state.disk_writes}"
+        )
         self.frame_view.display(state)
         self.advance_button.setEnabled(state.position < state.total)
 

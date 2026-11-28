@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-20 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a janela com configuração e mapa de frames estão implementados. A apresentação completa de eventos e métricas, além dos demais controles de navegação, continua nas próximas histórias. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-21 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a janela com mapa de frames, evento e métricas do passo estão implementados. Voltar, reiniciar e executar até o fim na janela continuam na próxima história. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -69,7 +69,7 @@ python3 -m venv .venv
 .venv/bin/python pager.py --gui
 ```
 
-Na janela, selecione um `.trace`, escolha uma das sete políticas, informe um inteiro de frames maior ou igual a 1 e clique em **Carregar simulação**. O formulário usa o mesmo leitor e núcleo da CLI; erros de entrada aparecem na janela sem substituir a execução anterior. O botão **Avançar uma referência** mostra o próximo estado. O mapa rolável apresenta os frames em ordem física, página (ou vazio), bits `R`/`M`, carga, último acesso e contagem; o frame acessado ou substituído mostra entrada e vítima. Voltar, reiniciar, executar até o fim e métricas na janela serão conectados nas próximas histórias.
+Na janela, selecione um `.trace`, escolha uma das sete políticas, informe um inteiro de frames maior ou igual a 1 e clique em **Carregar simulação**. O formulário usa o mesmo leitor e núcleo da CLI; erros de entrada aparecem na janela sem substituir a execução anterior. O botão **Avançar uma referência** mostra o próximo estado. O mapa rolável apresenta os frames em ordem física, página (ou vazio), bits `R`/`M`, carga, último acesso e contagem; o frame acessado ou substituído mostra entrada e vítima. O painel de passo mostra página, `R`/`W`, acerto/falta, entrada, vítima, eventual escrita e ponteiro Clock; as métricas acumuladas coincidem com o núcleo. Voltar, reiniciar e executar até o fim na janela serão conectados na US-22.
 
 ## Verificação atual
 

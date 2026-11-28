@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-20 concluídas; US-21 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-21 concluídas; US-22 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -275,6 +275,8 @@ A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser dese
 **Critérios de aceite:** há exatamente `N` frames visíveis ou alcançáveis por rolagem; a ordem visual é `0` a `N-1`; página 0 não parece frame vazio; a renderização usa apenas o snapshot recebido e não recalcula decisões; quando um passo substitui página, entrada e vítima são identificáveis; janelas estreitas e valores maiores de `N` não escondem frames ou controles essenciais.
 
 ### US-21 — Exibir evento e métricas do passo
+
+**Estado:** concluída. Evidência: `tests/test_gui.py` com PySide6 6.12.0 confere passo zero, `W`, acerto/falta, entrada, vítima suja, escrita, ponteiro Clock, limpeza NRU e métricas finais iguais à CLI. A captura offscreen do passo 5 em `escritas.trace` foi inspecionada; a suíte passou com e sem Qt.
 
 **Como** usuário da GUI, **quero** saber o que ocorreu na referência atual, **para** relacionar o mapa de frames com acertos, faltas e custos.
 

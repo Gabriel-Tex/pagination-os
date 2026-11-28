@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-20 implementadas. O núcleo, a CLI e o `Player` estão funcionais; `--gui` configura a simulação e desenha frames a cada avanço. Painel completo de eventos, demais controles e experimento de localidade continuam planejados.
+> Estado: US-01 a US-21 implementadas. O núcleo, a CLI e o `Player` estão funcionais; a GUI configura, desenha frames e mostra evento e métricas do passo. Demais controles e experimento de localidade continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -86,6 +86,8 @@ Desde US-13, `argparse` recebe `--algo`, `--frames`, `--trace` e `--verbose`. As
 
 PySide6 **6.12.0** foi instalado e testado com Python 3.12.3 em ambiente temporário; `requirements-gui.txt` registra essa versão. A janela foi aberta e inspecionada em modo offscreen na US-19.
 Na US-20, `FrameView` passou a receber somente um `PlayerState`. Cada `FrameCard` usa o `FrameState` e o `StepRecord` desse snapshot para desenhar índice, página, bits, metadados e evento; não consulta o simulador nem escolhe vítimas. Uma lista vertical em `QScrollArea` mantém todos os frames alcançáveis em janelas estreitas. Carga, acerto e substituição têm cores diferentes, e a substituição mostra explicitamente a página que entrou, a vítima e eventual escrita. A troca de número de frames remove imediatamente os cartões antigos antes de reconstruir a lista; capturas offscreen revelaram e permitiram corrigir uma sobreposição causada por `deleteLater` isolado. Testes e inspeção visual confirmaram 40 frames com rolagem e atualização correta após troca de configuração.
+
+Na US-21, `GuiWindow._display_state` passou a atualizar evento, métricas, ponteiro Clock e mapa a partir de um único `PlayerState`. Na origem mostra contadores zerados; nos passos seguintes lê `StepRecord` para referência, acesso `R`/`W`, acerto/falta, entrada, vítima, escrita e limpeza periódica NRU. A taxa usa `PlayerState.fault_rate`. O painel não consulta o estado mutável do núcleo; no fim de `escritas.trace`, os números visuais foram comparados com a CLI. Uma captura do passo com evicção suja foi inspecionada em modo offscreen.
 
 Na US-17, `Player` passou a exigir um `Simulator` novo, armazenar um snapshot inicial vazio e calcular cada próximo `StepRecord` somente quando necessário. `PlayerState` reúne em um objeto congelado frames, evento, métricas e ponteiro da posição visível; na posição zero, o evento é ausente e todos os contadores são zero. O histórico guarda os próprios registros congelados do núcleo, sem copiar ou decidir vítimas. Na US-18, `back()` e `restart()` passaram a mover apenas o cursor; `advance()` reutiliza o próximo registro guardado após um retorno. `run_to_end()` acrescenta somente os registros ausentes e mostra o último passo. Assim, não há segunda simulação nem alteração de vítimas ao navegar. Testes confirmam restauração de bits, métricas e ponteiro, além da equivalência final com a CLI. Para manter a futura janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt.
 

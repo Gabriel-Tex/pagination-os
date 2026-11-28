@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-20 implementadas. O núcleo, CLI e `Player` estão funcionais. `--gui` permite configurar a execução, avançar uma referência e inspecionar todos os frames com rolagem. Painel completo de eventos, métricas e demais controles continuam planejados.
+> Estado: US-01 a US-21 implementadas. O núcleo, CLI e `Player` estão funcionais. `--gui` configura a execução, avança, mostra frames, evento e métricas do passo. Voltar, reiniciar e executar até o fim na janela continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -93,7 +93,7 @@ O modo `--verbose` imprime **uma linha por referência antes do resumo**, com pa
 
 ### GUI incluída no projeto
 
-`python3 pager.py --gui` abre uma janela Qt Widgets. O formulário escolhe arquivo `.trace`, algoritmo e quantidade de frames; usa o mesmo leitor e o mesmo núcleo da CLI. Uma carga válida cria um `Player` novo no passo zero; erro de campo ou trace é mostrado sem substituir uma execução válida. Desde US-20, `FrameView` recebe apenas `PlayerState` e mostra todos os frames, em ordem física, numa área rolável. Cada cartão apresenta página ou vazio, bits `R`/`M`, carga, último acesso, contagem e evento local (acesso, entrada ou substituição com vítima). `GuiWindow` possui avanço de um passo; o painel completo de eventos e métricas e os demais controles serão adicionados nas US-21/US-22.
+`python3 pager.py --gui` abre uma janela Qt Widgets. O formulário escolhe arquivo `.trace`, algoritmo e quantidade de frames; usa o mesmo leitor e o mesmo núcleo da CLI. Uma carga válida cria um `Player` novo no passo zero; erro de campo ou trace é mostrado sem substituir uma execução válida. `FrameView` recebe apenas `PlayerState` e mostra todos os frames, em ordem física, numa área rolável. Cada cartão apresenta página ou vazio, bits `R`/`M`, carga, último acesso, contagem e evento local (acesso, entrada ou substituição com vítima). Desde US-21, o painel da janela usa o mesmo `PlayerState` para exibir referência, acerto/falta, entrada/vítima, escrita, ponteiro Clock e métricas acumuladas. Os demais controles de navegação serão adicionados na US-22.
 
 O controle **avançar** já usa `Player.advance()`. **Voltar**, **executar até o fim** e **reiniciar** serão conectados na US-22. A posição zero mostra os frames vazios; o `Player` já fornece métricas zeradas. Voltar e reiniciar só mudarão a posição visível nos registros imutáveis já obtidos; avançar depois de voltar reutilizará o registro existente. Ao executar até o fim, a janela poderá processar lotes pelo loop de eventos do Qt para continuar responsiva em traces grandes. A GUI não pede um trace fixo e suporta os sete algoritmos e qualquer `N >= 1`.
 
@@ -101,7 +101,7 @@ PySide6 6.12.0, testado na US-19 com Python 3.12.3, está em `requirements-gui.t
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As duas entradas CLI, `paging_simulator/presentation/cli.py`, `paging_simulator/presentation/player.py`, `paging_simulator/presentation/gui.py`, `paging_simulator/presentation/frame_view.py`, o núcleo, o leitor, os três traces oficiais, `requirements-gui.txt` e os testes correspondentes já existem. O painel completo de eventos e métricas continua planejado.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As duas entradas CLI, `paging_simulator/presentation/cli.py`, `paging_simulator/presentation/player.py`, `paging_simulator/presentation/gui.py`, `paging_simulator/presentation/frame_view.py`, o núcleo, o leitor, os três traces oficiais, `requirements-gui.txt` e os testes correspondentes já existem. Faltam os demais controles de navegação da janela.
 
 | Arquivo | Função |
 | --- | --- |
