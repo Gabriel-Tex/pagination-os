@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-04 implementadas. O núcleo já executa acertos e cargas em frames livres; substituição, métricas completas e resultados experimentais continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-05 implementadas. O núcleo já contabiliza faltas, evicções e escritas com FIFO; a política será extraída para módulo próprio na US-06. Os demais algoritmos e experimentos continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -23,7 +23,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 
 ## 3. Classes e registros planejados
 
-`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04 para acertos e cargas em frames livres; a substituição será acrescentada depois. `Player` e a janela continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
+`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO ainda é interna ao simulador. `Player` e a janela continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
 
 | Classe ou registro | Campos essenciais | Responsabilidade |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 ## 7. Evidência a preencher após a implementação
 
-**Ainda não há simulador completo nem medições oficiais.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
+**Ainda não há as sete políticas nem a matriz experimental completa.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -96,6 +96,8 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 | Belady / 4 | 10 | 8 | 6 | não fornecido | não fornecido | não fornecido | não fornecido |
 
 Com `escritas.trace` e 3 frames, o enunciado informa os trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`.
+
+Resultado já medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os demais valores permanecem pendentes de execução.
 
 Antes da entrega, acrescentar a este documento:
 

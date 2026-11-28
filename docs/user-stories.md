@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-04 concluídas; US-05 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-05 concluídas; US-06 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -67,6 +67,8 @@ Estabelece uma simulação completa com FIFO. As demais políticas se ligam ao m
 **Critérios de aceite:** uma página ocupa no máximo um frame; acerto mantém os frames e atualiza metadados de acesso; falta com espaço ocupa o menor índice livre; frames e mapa concordam após cada passo nos testes; a referência de carga conta como primeiro acesso; snapshots solicitados permanecem iguais depois de novos passos; o núcleo não lê arquivos nem imprime; `N = 0` é rejeitado; a execução normal não faz varredura completa apenas para checar invariantes a cada passo.
 
 ### US-05 — Contabilizar faltas, evicções e escritas
+
+**Estado:** concluída. Evidência: `tests/test_simulator.py` (métricas, páginas sujas e trace oficial de escritas; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** métricas corretas para cada execução, **para** comparar algoritmos e perceber o custo de páginas modificadas.
 

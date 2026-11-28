@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: US-01 a US-04 implementadas. O núcleo já processa acertos e cargas em frames livres; substituição, métricas completas e interfaces continuam planejadas.
+> Estado: US-01 a US-05 implementadas. O núcleo já processa acertos, faltas, evicções e métricas com FIFO; a seleção será separada em `policies.py` na US-06. Interfaces continuam planejadas.
 
 ## 1. Escopo e fontes
 

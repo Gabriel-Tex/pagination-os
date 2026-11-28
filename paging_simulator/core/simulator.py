@@ -99,6 +99,8 @@ class Simulator:
         step = self._position + 1
         frame_id = self._page_to_frame.get(reference.page_id)
         hit = frame_id is not None
+        evicted_page_id = None
+        disk_write = False
 
         if hit:
             page = self._frames[frame_id]
@@ -111,8 +113,15 @@ class Simulator:
         else:
             frame_id = next((i for i, page in enumerate(self._frames) if page is None), None)
             if frame_id is None:
-                # A seleção da vítima será acrescentada na próxima história.
-                raise NotImplementedError("substituição de página ainda não implementada")
+                frame_id = self._select_victim()
+                victim = self._frames[frame_id]
+                assert victim is not None  # A seleção ocorre só com memória cheia.
+                evicted_page_id = victim.page_id
+                disk_write = victim.modified
+                del self._page_to_frame[victim.page_id]
+                self._evictions += 1
+                if disk_write:
+                    self._disk_writes += 1
 
             self._frames[frame_id] = _ResidentPage(
                 page_id=reference.page_id,
@@ -125,8 +134,7 @@ class Simulator:
             self._page_to_frame[reference.page_id] = frame_id
             self._page_faults += 1
 
-        # Só avançamos após a transição terminar; uma falta sem política não
-        # consome a referência nem deixa contadores parcialmente alterados.
+        # O passo só avança depois que frames, mapa e métricas foram atualizados.
         self._position = step
         if not observe:
             return None
@@ -137,14 +145,23 @@ class Simulator:
             hit=hit,
             frame_id=frame_id,
             loaded_page_id=None if hit else reference.page_id,
-            evicted_page_id=None,
-            disk_write=False,
+            evicted_page_id=evicted_page_id,
+            disk_write=disk_write,
             frames=self.frame_states(),
             clock_hand=None,
             page_faults=self._page_faults,
             evictions=self._evictions,
             disk_writes=self._disk_writes,
         )
+
+    def _select_victim(self) -> int:
+        """Escolhe a página com carga mais antiga enquanto FIFO é a política disponível."""
+
+        return min(
+            (page.loaded_at, frame_id)
+            for frame_id, page in enumerate(self._frames)
+            if page is not None
+        )[1]
 
     def summary(self) -> Summary:
         """Devolve as métricas acumuladas até a posição atual."""

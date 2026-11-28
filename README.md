@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-04 concluídas: os contratos, o leitor, os três traces oficiais e o ciclo de acertos/cargas em frames livres estão implementados. A substituição em memória cheia, as métricas completas, a CLI e a interface visual ainda serão implementadas nas histórias seguintes. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-05 concluídas: os contratos, o leitor, os três traces oficiais e o núcleo com acertos, faltas, evicções e escritas estão implementados. FIFO é a única política disponível nesta etapa; sua separação para `policies.py` será concluída na US-06. CLI e interface visual ainda serão implementadas. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -12,6 +12,18 @@ Os exemplos `examples/silberschatz2001.trace`, `examples/belady.trace` e `exampl
 
 ```bash
 python3 -c 'from paging_simulator.trace import read_trace; print(read_trace("examples/belady.trace"))'
+```
+
+O núcleo já pode ser executado por Python, sem CLI:
+
+```python
+from paging_simulator.core.simulator import Simulator
+from paging_simulator.trace import read_trace
+
+simulator = Simulator(read_trace("examples/escritas.trace"), frame_count=3)
+while simulator.has_next:
+    simulator.advance(observe=False)
+print(simulator.summary())
 ```
 
 ## Verificação atual

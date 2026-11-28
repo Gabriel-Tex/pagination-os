@@ -1,10 +1,12 @@
 """Transições, métricas e políticas do núcleo de simulação."""
 
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from paging_simulator.core.models import AccessType, Algorithm, Reference
 from paging_simulator.core.simulator import Simulator
+from paging_simulator.trace import read_trace
 
 
 def reference(page_id: int, line_number: int, access: AccessType = AccessType.READ) -> Reference:
@@ -56,14 +58,66 @@ class SimulatorCoreTests(unittest.TestCase):
         self.assertEqual(simulator.position, 1)
         self.assertEqual([frame.page_id for frame in simulator.frame_states()], [7, None])
 
-    def test_full_memory_failure_preserves_state_until_policy_is_added(self) -> None:
+    def test_full_memory_reuses_victim_frame(self) -> None:
         simulator = Simulator([reference(1, 1), reference(2, 2)], frame_count=1)
         simulator.advance()
-        before = simulator.summary()
-        with self.assertRaises(NotImplementedError):
-            simulator.advance()
-        self.assertEqual(simulator.summary(), before)
-        self.assertEqual(simulator.position, 1)
+        second = simulator.advance()
+        self.assertEqual(second.frame_id, 0)
+        self.assertEqual(second.evicted_page_id, 1)
+        self.assertEqual(second.loaded_page_id, 2)
+        self.assertEqual([frame.page_id for frame in second.frames], [2])
+
+    def test_dirty_eviction_and_summary_metrics(self) -> None:
+        simulator = Simulator(
+            [
+                reference(1, 1),
+                reference(2, 2),
+                reference(1, 3, AccessType.WRITE),
+                reference(3, 4),
+                reference(2, 5, AccessType.WRITE),
+                reference(4, 6),
+                reference(4, 7, AccessType.WRITE),
+            ],
+            frame_count=2,
+        )
+        steps = [simulator.advance() for _ in range(7)]
+
+        self.assertTrue(steps[2].hit)
+        self.assertTrue(steps[2].frames[0].modified)
+        self.assertEqual(steps[2].disk_writes, 0)
+        self.assertEqual(steps[1].evictions, 0)
+        self.assertEqual((steps[3].evicted_page_id, steps[3].disk_write), (1, True))
+        self.assertEqual((steps[5].evicted_page_id, steps[5].disk_write), (2, True))
+        self.assertEqual(steps[6].disk_writes, 2)  # W residente no fim não escreve.
+
+        summary = simulator.summary()
+        self.assertEqual(summary.references, 7)
+        self.assertEqual(summary.page_faults, 4)
+        self.assertAlmostEqual(summary.fault_rate, 400 / 7)
+        self.assertEqual(summary.evictions, 2)
+        self.assertEqual(summary.disk_writes, 2)
+        self.assertEqual([frame.page_id for frame in summary.final_frames], [3, 4])
+        self.assertTrue(summary.final_frames[1].modified)
+
+    def test_empty_trace_and_unobserved_metrics(self) -> None:
+        empty = Simulator([], frame_count=2).summary()
+        self.assertEqual((empty.references, empty.page_faults, empty.fault_rate), (0, 0, 0.0))
+
+        simulator = Simulator([reference(1, 1), reference(2, 2)], frame_count=1)
+        while simulator.has_next:
+            self.assertIsNone(simulator.advance(observe=False))
+        self.assertEqual((simulator.summary().page_faults, simulator.summary().evictions), (2, 1))
+
+    def test_official_write_trace_fifo_metrics(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "escritas.trace"
+        simulator = Simulator(read_trace(trace), frame_count=3)
+        while simulator.has_next:
+            simulator.advance(observe=False)
+        summary = simulator.summary()
+        self.assertEqual(
+            (summary.page_faults, summary.evictions, summary.disk_writes),
+            (6, 3, 3),
+        )
 
 
 if __name__ == "__main__":
