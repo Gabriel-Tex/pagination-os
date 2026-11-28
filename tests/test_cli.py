@@ -111,5 +111,83 @@ class CliSummaryTests(unittest.TestCase):
         self.assertEqual(len(output.getvalue().splitlines()), 10)
 
 
+class CliVerboseTests(unittest.TestCase):
+    def test_official_lru_first_ten_steps_and_unchanged_summary(self) -> None:
+        arguments = (
+            "--algo", "lru", "--frames", "3", "--trace", "examples/silberschatz2001.trace"
+        )
+        verbose = run_cli(*arguments, "--verbose")
+        summary = run_cli(*arguments)
+        self.assertEqual(verbose.returncode, 0, verbose.stderr)
+        lines = verbose.stdout.splitlines()
+        self.assertEqual(len(lines), 30)  # 20 referências + 10 linhas de resumo.
+        self.assertEqual(lines[20:], summary.stdout.splitlines())
+        self.assertEqual(
+            lines[:10],
+            [
+                "  1 ref=7       [7 . .]  falta",
+                "  2 ref=0       [7 0 .]  falta",
+                "  3 ref=1       [7 0 1]  falta",
+                "  4 ref=2       [2 0 1]  falta (remove 7)",
+                "  5 ref=0       [2 0 1]  acerto",
+                "  6 ref=3       [2 0 3]  falta (remove 1)",
+                "  7 ref=0       [2 0 3]  acerto",
+                "  8 ref=4       [4 0 3]  falta (remove 2)",
+                "  9 ref=2       [4 0 2]  falta (remove 3)",
+                " 10 ref=3       [4 3 2]  falta (remove 0)",
+            ],
+        )
+
+    def test_write_eviction_and_empty_frames_are_visible(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "writes.trace"
+            trace.write_text("# início\n0 W\n\n1\n2\n", encoding="utf-8")
+            result = run_cli(
+                "--algo", "fifo", "--frames", "1", "--trace", str(trace), "--verbose"
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            steps = result.stdout.splitlines()[:3]
+            self.assertEqual(steps[0], "  1 ref=0W      [0]  falta")
+            self.assertEqual(steps[1], "  2 ref=1       [1]  falta (remove 0, escrita em disco)")
+            self.assertEqual(steps[2], "  3 ref=2       [2]  falta (remove 1)")
+            self.assertIn("Escritas em disco: 1", result.stdout)
+
+            free_frames = run_cli(
+                "--algo", "fifo", "--frames", "3", "--trace", str(trace), "--verbose"
+            )
+            self.assertEqual(free_frames.returncode, 0, free_frames.stderr)
+            self.assertEqual(
+                free_frames.stdout.splitlines()[0], "  1 ref=0W      [0 . .]  falta"
+            )
+
+    def test_invalid_trace_does_not_print_partial_verbose_steps(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "invalid.trace"
+            trace.write_text("1\n2 X\n", encoding="utf-8")
+            result = run_cli(
+                "--algo", "fifo", "--frames", "1", "--trace", str(trace), "--verbose"
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn(f"{trace}:2", result.stderr)
+
+    def test_invalid_arguments_leave_no_summary_or_partial_output(self) -> None:
+        valid = ("--algo", "fifo", "--frames", "3", "--trace", "examples/belady.trace")
+        cases = (
+            ("--algo", "desconhecido", "--frames", "3", "--trace", "examples/belady.trace"),
+            ("--algo", "fifo", "--frames", "0", "--trace", "examples/belady.trace"),
+            ("--algo", "fifo", "--frames", "abc", "--trace", "examples/belady.trace"),
+            ("--algo", "fifo", "--frames", "3"),
+            ("--algo", "fifo", "--frames", "3", "--trace", "inexistente.trace"),
+        )
+        for arguments in cases:
+            with self.subTest(arguments=arguments):
+                result = run_cli(*arguments, "--verbose")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("error:", result.stderr)
+        self.assertEqual(run_cli(*valid).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-14 concluídas; US-15 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-15 concluídas; US-16 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -195,6 +195,8 @@ A CLI é a forma obrigatória de execução. Este épico pode começar após FIF
 **Critérios de aceite:** todas as métricas exigidas aparecem com rótulos claros; taxa usa duas casas decimais; em `page_ids`, frame vazio é `.` e página 0 é `0`; no exemplo LRU oficial com 3 frames, o resumo contém 20 referências, 12 faltas, `60.00%`, 9 evicções, 0 escritas e residentes finais por frame `1, 0, 7`; o resumo não depende de `--verbose` e sua execução não cria snapshots por passo.
 
 ### US-15 — Imprimir cada passo em modo verbose
+
+**Estado:** concluída. Evidência: `tests/test_cli.py` compara os dez primeiros passos LRU com o PDF, confere 20 linhas de passo antes do mesmo resumo, `W`, frame vazio, evicção suja e ausência de saída parcial para trace inválido (`python3 -m unittest discover -s tests -v`).
 
 **Como** usuário da CLI, **quero** ver frames e resultado após cada referência, **para** auditar como o algoritmo chegou ao resumo.
 

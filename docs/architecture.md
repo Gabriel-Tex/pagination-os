@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-14 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI com resumo formatado. Verbose e GUI continuam planejados.
+> Estado: US-01 a US-15 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI com resumo e verbose. GUI continua planejada.
 
 ## 1. Escopo e fontes
 
@@ -84,7 +84,7 @@ O `Simulator` executa o ciclo comum: verifica se a página está residente; em a
 
 ### CLI obrigatória
 
-Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. O resumo já é formatado; até US-15, `--verbose` é aceito sem impressão por passo.
+Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. O resumo é formatado; `--verbose` imprime cada registro observado antes dele.
 
 O leitor aceita número de página decimal não negativo e acesso opcional `R`/`W`, sem distinguir maiúsculas de minúsculas. Aceita espaços ou tabs, linhas LF/CRLF, BOM UTF-8 no início do arquivo e acesso junto ao número (`7w`) ou separado (`7 W`). `#` inicia comentário de linha inteira ou ao fim de uma referência; linhas vazias são ignoradas. Essas variações têm interpretação única. Tokens restantes, acesso desconhecido, número negativo ou linha que não permita identificar uma única referência válida produzem erro claro com arquivo e linha. O trace inteiro é validado antes da simulação. Arquivo vazio é válido: o resumo tem zero referências, zero faltas e taxa `0.00%`.
 
@@ -107,7 +107,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `README.md` | Explicar objetivo, requisitos, instalação opcional da GUI, comandos CLI/GUI, formato do trace e testes. Existe, mas será ampliado na implementação. |
 | `AGENTS.md` | Fixar precedência das fontes, limites de escopo, convenções e verificações para futuras alterações. |
 | `docs/architecture.md` | Este contrato de organização, modelos, fluxo, regras e responsabilidades. |
-| `docs/implementation-decisions.md` | Registra as decisões planejadas sobre classes, estruturas e políticas; receberá os resultados **medidos** dos sete algoritmos nos traces oficial e Belady com 3 e 4 frames, análise da anomalia e verificações de escrita após a implementação. |
+| `docs/implementation-decisions.md` | Registra classes, estruturas, políticas, resultados **medidos** dos sete algoritmos nos traces oficial e Belady com 3 e 4 frames, análise da anomalia e verificações de escrita. |
 | `docs/user-stories.md` | Organiza o desenvolvimento em épicos e histórias com pré-requisitos, passos, critérios de aceite e cobertura do enunciado. |
 | `pager.py` | Entrada curta para `python3 pager.py`; delega à CLI e preserva os argumentos exigidos pelo professor. |
 | `paging_simulator/__init__.py` | Marca o pacote e expõe apenas metadados úteis, sem importar GUI. |
@@ -119,7 +119,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `paging_simulator/trace.py` | Lê e valida `.trace` para CLI e GUI, preserva números de linha e relata erros de entrada. |
 | `paging_simulator/presentation/__init__.py` | Delimita as saídas textuais e gráficas. |
 | `paging_simulator/presentation/player.py` | Cache incremental de `StepRecord` e cursor de navegação da GUI; não importa Qt nem implementa políticas. |
-| `paging_simulator/presentation/cli.py` | Processa argumentos, executa a simulação, formata verbose/resumo e ativa a GUI apenas sob `--gui`. |
+| `paging_simulator/presentation/cli.py` | Processa argumentos, executa a simulação e formata verbose/resumo. A ativação da GUI ainda será adicionada. |
 | `paging_simulator/presentation/gui.py` | Constrói a janela, recebe comandos de navegação, seleciona trace/algoritmo/frames e apresenta estado e métricas. |
 | `paging_simulator/presentation/frame_view.py` | Widget de frames e destaques por passo; recebe somente snapshots e eventos para desenhar. |
 | `requirements-gui.txt` | Dependência opcional e versão verificada de PySide6; o núcleo e a CLI usam apenas biblioteca padrão. |
@@ -153,6 +153,6 @@ Testes usarão `unittest` da biblioteca padrão. O primeiro contrato é reproduz
 
 Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Os testes já cobrem frames livres, desempates, sequências de `W`, limpeza de `R`, arquivo vazio e invariantes por passo; resta verificar a navegação visual.
 
-A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames já foi executada diretamente no núcleo e registrada no documento de decisões. A CLI e a apresentação visual ainda serão conferidas nas histórias correspondentes.
+A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames já foi executada diretamente no núcleo e registrada no documento de decisões. A CLI já foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis; a apresentação visual será verificada nas histórias correspondentes.
 
 Para analisar o efeito da localidade mencionado no objetivo do enunciado, haverá ainda um par de traces experimentais com o mesmo comprimento, páginas e frequência de cada página, variando apenas a ordem dos acessos. Os sete algoritmos serão executados com o mesmo número de frames nos dois cenários; os resultados e a interpretação entrarão em `docs/implementation-decisions.md` depois da implementação.

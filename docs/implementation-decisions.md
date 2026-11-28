@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-14 implementadas. O núcleo contabiliza faltas, evicções e escritas com as sete políticas. As entradas CLI executam o núcleo e formatam o resumo; verbose, GUI e experimento de localidade continuam planejados.
+> Estado: US-01 a US-15 implementadas. O núcleo contabiliza faltas, evicções e escritas com as sete políticas. A CLI executa o núcleo, formata o resumo e imprime verbose; GUI e experimento de localidade continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -81,7 +81,7 @@ O parser em `paging_simulator/trace.py` aceita número de página decimal não n
 
 Os arquivos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` transcrevem as cadeias de 20, 12 e 10 referências do enunciado. `tests/test_examples.py` confere sequência, tipo `R`/`W` e linhas de origem. Esses arquivos são dados de entrada para testes e demonstrações; nenhuma política usa uma cadeia fixa.
 
-Desde US-13, `argparse` recebe `--algo`, `--frames`, `--trace` e `--verbose`. As duas entradas delegam ao mesmo `main`; `read_trace` valida o arquivo inteiro antes da execução. O ciclo de resumo usa `advance(observe=False)`, sem snapshots por passo. Na US-14, `format_summary` passou a apresentar métricas com os rótulos do enunciado, taxa com duas casas e `frame_ids`/`page_ids` alinhados por índice físico. Na linha `page_ids`, `.` representa frame vazio; página `0` aparece como `0`. Um teste observa apenas uma chamada a `frame_states`, ao construir o resumo final. A impressão de passos pertence à US-15. Argumento ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e erro de arquivo produzem mensagem e código de saída não zero, sem resumo parcial. `--gui` abrirá a janela futuramente; o import de Qt será tardio.
+Desde US-13, `argparse` recebe `--algo`, `--frames`, `--trace` e `--verbose`. As duas entradas delegam ao mesmo `main`; `read_trace` valida o arquivo inteiro antes da execução. O ciclo de resumo usa `advance(observe=False)`, sem snapshots por passo. Na US-14, `format_summary` passou a apresentar métricas com os rótulos do enunciado, taxa com duas casas e `frame_ids`/`page_ids` alinhados por índice físico. Na linha `page_ids`, `.` representa frame vazio; página `0` aparece como `0`. Um teste observa apenas uma chamada a `frame_states`, ao construir o resumo final. Na US-15, o ramo verbose usa `advance()` e imprime `format_step(record)` antes do resumo. O registro já contém frames, resultado, vítima e escrita; a CLI não refaz decisões. Leituras preservam o formato do exemplo do PDF, e escritas recebem sufixo `W` no campo `ref`. Argumento ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e erro de arquivo produzem mensagem e código de saída não zero, sem resumo parcial. `--gui` abrirá a janela futuramente; o import de Qt será tardio.
 
 O `Player` guardará registros apenas até o ponto mais avançado visitado. Voltar e reiniciar movem o cursor; avançar novamente reutiliza o registro guardado. A posição zero é o estado inicial vazio. Executar até o fim calcula os passos ainda ausentes usando o mesmo `Simulator`. Para manter a janela responsiva em traces longos, a apresentação poderá distribuir a execução em lotes no loop de eventos do Qt. A GUI mostra todos os frames, evento do passo, entrada/vítima, bits e métricas, com área rolável quando necessário.
 
@@ -116,7 +116,7 @@ Na US-12, MFU produziu **15/12 faltas** em `silberschatz2001.trace` com 3/4 fram
 
 ### Matriz medida no núcleo após US-12
 
-Comando de reprodução, a partir da raiz do repositório (a CLI de US-13 ainda não existe):
+Comando de reprodução direta pelo núcleo, usado na medição da matriz antes da CLI, a partir da raiz do repositório:
 
 ```bash
 python3 - <<'PY'

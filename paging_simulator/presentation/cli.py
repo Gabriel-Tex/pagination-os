@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 from typing import Sequence
 
-from paging_simulator.core.models import Algorithm, Summary
+from paging_simulator.core.models import AccessType, Algorithm, StepRecord, Summary
 from paging_simulator.core.simulator import Simulator
 from paging_simulator.trace import TraceError, read_trace
 
@@ -58,6 +58,26 @@ def format_summary(summary: Summary) -> str:
     )
 
 
+def format_step(record: StepRecord) -> str:
+    """Formata uma referência observada com frames e resultado da transição."""
+
+    access = "W" if record.reference.access is AccessType.WRITE else ""
+    reference = f"{record.reference.page_id}{access}"
+    pages = " ".join(
+        str(frame.page_id) if frame.page_id is not None else "." for frame in record.frames
+    )
+    if record.hit:
+        result = "acerto"
+    elif record.evicted_page_id is None:
+        result = "falta"
+    else:
+        result = f"falta (remove {record.evicted_page_id}"
+        if record.disk_write:
+            result += ", escrita em disco"
+        result += ")"
+    return f"{record.step:>3} ref={reference:<7} [{pages}]  {result}"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Lê os argumentos, valida o trace e executa a política solicitada."""
 
@@ -72,6 +92,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     simulator = Simulator(references, args.frames, Algorithm(args.algo))
     while simulator.has_next:
-        simulator.advance(observe=False)
+        if args.verbose:
+            record = simulator.advance()
+            assert record is not None  # has_next garante uma referência restante.
+            print(format_step(record))
+        else:
+            simulator.advance(observe=False)
     print(format_summary(simulator.summary()))
     return 0
