@@ -13,6 +13,7 @@ from paging_simulator.core.models import (
     StepRecord,
     Summary,
 )
+from paging_simulator.core.policies import select_fifo_victim
 
 
 @dataclass
@@ -113,7 +114,7 @@ class Simulator:
         else:
             frame_id = next((i for i, page in enumerate(self._frames) if page is None), None)
             if frame_id is None:
-                frame_id = self._select_victim()
+                frame_id = select_fifo_victim(self._frames)
                 victim = self._frames[frame_id]
                 assert victim is not None  # A seleção ocorre só com memória cheia.
                 evicted_page_id = victim.page_id
@@ -153,15 +154,6 @@ class Simulator:
             evictions=self._evictions,
             disk_writes=self._disk_writes,
         )
-
-    def _select_victim(self) -> int:
-        """Escolhe a página com carga mais antiga enquanto FIFO é a política disponível."""
-
-        return min(
-            (page.loaded_at, frame_id)
-            for frame_id, page in enumerate(self._frames)
-            if page is not None
-        )[1]
 
     def summary(self) -> Summary:
         """Devolve as métricas acumuladas até a posição atual."""

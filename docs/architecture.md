@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: US-01 a US-05 implementadas. O núcleo já processa acertos, faltas, evicções e métricas com FIFO; a seleção será separada em `policies.py` na US-06. Interfaces continuam planejadas.
+> Estado: US-01 a US-06 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO; a seleção está em `policies.py`. As outras políticas e interfaces continuam planejadas.
 
 ## 1. Escopo e fontes
 
@@ -100,7 +100,7 @@ PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com ve
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `paging_simulator/core/simulator.py`, `paging_simulator/trace.py`, os três traces oficiais em `examples/`, `tests/test_models.py`, `tests/test_trace.py`, `tests/test_examples.py`, `tests/test_simulator.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Atualmente também existem `paging_simulator/__init__.py`, `paging_simulator/core/__init__.py`, `paging_simulator/core/models.py`, `paging_simulator/core/simulator.py`, `paging_simulator/core/policies.py`, `paging_simulator/trace.py`, os três traces oficiais em `examples/`, `tests/test_models.py`, `tests/test_trace.py`, `tests/test_examples.py`, `tests/test_simulator.py`, `tests/test_policies.py` e `.gitignore`. Os outros arquivos da tabela são planejamento; a ordem da tabela não é uma ordem obrigatória de criação.
 
 | Arquivo | Função |
 | --- | --- |

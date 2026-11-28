@@ -119,6 +119,33 @@ class SimulatorCoreTests(unittest.TestCase):
             (6, 3, 3),
         )
 
+    def test_fifo_hit_does_not_renew_load_age(self) -> None:
+        simulator = Simulator(
+            [reference(1, 1), reference(2, 2), reference(1, 3), reference(3, 4)],
+            frame_count=2,
+        )
+        steps = [simulator.advance() for _ in range(4)]
+        self.assertTrue(steps[2].hit)
+        self.assertEqual(steps[3].evicted_page_id, 1)
+        self.assertEqual([frame.page_id for frame in steps[3].frames], [3, 2])
+        self.assertEqual(steps[3].frames[0].loaded_at, 4)
+
+    def test_fifo_official_fault_counts_for_two_traces(self) -> None:
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        expected = {
+            "silberschatz2001.trace": {3: 15, 4: 10},
+            "belady.trace": {3: 9, 4: 10},
+        }
+        for filename, by_frames in expected.items():
+            for frame_count, faults in by_frames.items():
+                with self.subTest(trace=filename, frames=frame_count):
+                    simulator = Simulator(read_trace(examples / filename), frame_count)
+                    while simulator.has_next:
+                        simulator.advance(observe=False)
+                    summary = simulator.summary()
+                    self.assertEqual(summary.page_faults, faults)
+                    self.assertEqual(summary.evictions, max(0, faults - frame_count))
+
 
 if __name__ == "__main__":
     unittest.main()

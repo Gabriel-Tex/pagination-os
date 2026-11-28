@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-05 implementadas. O núcleo já contabiliza faltas, evicções e escritas com FIFO; a política será extraída para módulo próprio na US-06. Os demais algoritmos e experimentos continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-06 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO está em `paging_simulator/core/policies.py`. Os demais algoritmos e a matriz experimental completa continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -23,7 +23,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 
 ## 3. Classes e registros planejados
 
-`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO ainda é interna ao simulador. `Player` e a janela continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
+`AccessType`, `Algorithm`, `Reference`, `FrameState`, `StepRecord` e `Summary` já estão implementados em `paging_simulator/core/models.py`. `_ResidentPage` e `Simulator` foram introduzidos na US-04; na US-05 passaram a contabilizar faltas, evicções e escritas. A escolha FIFO foi separada em uma função pura de `policies.py` na US-06. `Player` e a janela continuam planejados. Os registros entregues às interfaces usam `dataclass(frozen=True)` e tuplas; somente o estado interno do simulador muda entre referências.
 
 | Classe ou registro | Campos essenciais | Responsabilidade |
 | --- | --- | --- |
@@ -97,7 +97,9 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 Com `escritas.trace` e 3 frames, o enunciado informa os trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`.
 
-Resultado já medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os demais valores permanecem pendentes de execução.
+Resultado já medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os resultados de escrita das outras políticas permanecem pendentes.
+
+Na US-06, FIFO produziu **15/10 faltas** em `silberschatz2001.trace` e **9/10 faltas** em `belady.trace`, para 3/4 frames, respectivamente (`tests/test_simulator.py`). O aumento de 9 para 10 no segundo trace reproduz a anomalia de Belady para FIFO. A comparação dos sete algoritmos permanece para US-24.
 
 Antes da entrega, acrescentar a este documento:
 

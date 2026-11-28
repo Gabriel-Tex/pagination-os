@@ -1,6 +1,6 @@
 # Instruções de desenvolvimento deste repositório
 
-Estado atual: **US-01 a US-05 implementadas**. Contratos, leitor, traces oficiais, transições e métricas já existem. FIFO funciona no núcleo, mas sua seleção será separada em `policies.py` na US-06; CLI e GUI continuam planejadas. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
+Estado atual: **US-01 a US-06 implementadas**. Contratos, leitor, traces oficiais, transições, métricas e FIFO já existem; a seleção está em `paging_simulator/core/policies.py`. As outras políticas, CLI e GUI continuam planejadas. O trabalho é o simulador de substituição de páginas da disciplina de Sistemas Operacionais do professor Fernando Trinta, em Python, com CLI obrigatória e interface visual incluída por decisão do projeto.
 
 ## Fontes e escopo
 

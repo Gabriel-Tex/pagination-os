@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-05 concluídas; US-06 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-06 concluídas; US-07 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -79,6 +79,8 @@ Estabelece uma simulação completa com FIFO. As demais políticas se ligam ao m
 **Critérios de aceite:** falta soma uma carga; evicção ocorre apenas com todos os frames ocupados; `evicções = max(0, faltas - N)`; acerto `W` torna a página suja sem somar escrita; `M` permanece 1 até a página sair; evicção de `M = 1` soma exatamente uma escrita; página suja ainda residente no fim não soma escrita; taxa é `100 × faltas / referências`, ou `0.00%` para trace vazio; residentes finais vêm em ordem de frame.
 
 ### US-06 — Selecionar vítima por FIFO
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (idade da carga, acerto sem renovação e faltas 15/10 e 9/10 nos traces oficiais; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar FIFO, **para** comparar a política que remove a página residente há mais tempo.
 
