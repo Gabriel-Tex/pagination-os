@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-11 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU, Ótimo, Clock, NRU e LFU; a seleção está em `policies.py`. MFU e interfaces continuam planejados.
+> Estado: US-01 a US-12 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; a seleção está em `policies.py`. CLI e GUI continuam planejadas.
 
 ## 1. Escopo e fontes
 
@@ -151,8 +151,8 @@ Testes usarão `unittest` da biblioteca padrão. O primeiro contrato é reproduz
 | Belady / 3 | 9 | 10 | 7 | — | — | — | — |
 | Belady / 4 | 10 | 8 | 6 | — | — | — | — |
 
-Nos campos `—`, o enunciado pede executar e documentar, mas não informa o resultado de referência; os valores serão calculados e confrontados com testes de regras, sem inventar números nesta fase. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Testes adicionais cobrirão frames livres, empate por carga antiga, sequências de `W`, limpeza de `R` nas referências múltiplas de quatro, arquivo vazio e restauração visual do histórico.
+Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Os testes já cobrem frames livres, desempates, sequências de `W`, limpeza de `R`, arquivo vazio e invariantes por passo; resta verificar a navegação visual.
 
-Antes da entrega, a equipe deverá executar todos os algoritmos com os dois traces de leitura e 3/4 frames, registrar no documento de decisões quais apresentam mais faltas com 4 frames que com 3 e explicar esse comportamento. Conferirá também os dez primeiros passos do verbose LRU oficial e a apresentação visual com traces e números de frames informados pelo usuário.
+A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames já foi executada diretamente no núcleo e registrada no documento de decisões. A CLI e a apresentação visual ainda serão conferidas nas histórias correspondentes.
 
 Para analisar o efeito da localidade mencionado no objetivo do enunciado, haverá ainda um par de traces experimentais com o mesmo comprimento, páginas e frequência de cada página, variando apenas a ordem dos acessos. Os sete algoritmos serão executados com o mesmo número de frames nos dois cenários; os resultados e a interpretação entrarão em `docs/implementation-decisions.md` depois da implementação.

@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-11 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU, Ótimo, Clock, NRU e LFU estão em `paging_simulator/core/policies.py`. MFU e a matriz experimental completa continuam planejados.
+> Estado: US-01 a US-12 implementadas. O núcleo contabiliza faltas, evicções e escritas com as sete políticas em `paging_simulator/core/policies.py`. Os resultados dos traces oficiais foram medidos diretamente no núcleo; CLI, GUI e experimento de localidade continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -87,7 +87,7 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 ## 7. Evidência a preencher após a implementação
 
-**Ainda não há as sete políticas nem a matriz experimental completa.** Os números abaixo são valores de referência fornecidos pelo professor; os resultados medidos até aqui estão nos parágrafos seguintes:
+Os números abaixo são valores de referência fornecidos pelo professor; `não fornecido` significa que o PDF não fixa aquele resultado:
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -112,12 +112,43 @@ Na US-10, NRU produziu **10/9 faltas** em `silberschatz2001.trace` com 3/4 frame
 
 Na US-11, LFU produziu **13/9 faltas** em `silberschatz2001.trace` com 3/4 frames (`tests/test_simulator.py`). A seleção compara `access_count` e depois `loaded_at`. O contador já era mantido pelo ciclo comum: a carga conta como primeiro acesso, acertos o incrementam e a evicção descarta `_ResidentPage`; um teste de recarga confirma que a nova residência começa em 1.
 
-Antes da entrega, acrescentar a este documento:
+Na US-12, MFU produziu **15/12 faltas** em `silberschatz2001.trace` com 3/4 frames (`tests/test_simulator.py`). A seleção compara a maior contagem e, em empate, a carga mais antiga. Um teste faz a página acumular acessos, ser removida e voltar: a residência nova começa em 1, sem herdar a contagem antiga. O teste conjunto dos sete algoritmos confirma que a inclusão de MFU preservou os valores oficiais anteriores.
 
-1. Os resultados **medidos** dos sete algoritmos em `silberschatz2001.trace` e `belady.trace`, cada um com 3 e 4 frames; distinguir esses resultados da tabela de referência acima.
-2. Quais algoritmos apresentam aumento de faltas ao passar de 3 para 4 frames no trace Belady, com explicação apoiada nas respectivas decisões de substituição.
-3. Os resultados medidos em `escritas.trace` com 3 frames, incluindo a contagem de escritas em disco, e os testes que confirmaram os demais requisitos.
-4. A versão de Python e PySide6 realmente testada, comandos de execução e eventuais ajustes feitos nas estruturas ou políticas durante a implementação.
-5. Um experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
+### Matriz medida no núcleo após US-12
+
+Comando de reprodução, a partir da raiz do repositório (a CLI de US-13 ainda não existe):
+
+```bash
+python3 - <<'PY'
+from paging_simulator.core.models import Algorithm
+from paging_simulator.core.simulator import Simulator
+from paging_simulator.trace import read_trace
+
+for filename in ('silberschatz2001.trace', 'belady.trace'):
+    references = read_trace('examples/' + filename)
+    for frame_count in (3, 4):
+        for algorithm in Algorithm:
+            simulator = Simulator(references, frame_count, algorithm)
+            while simulator.has_next:
+                simulator.advance(observe=False)
+            print(filename, frame_count, algorithm.value, simulator.summary().page_faults)
+PY
+```
+
+| Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Silberschatz / 3 | 15 | 12 | 9 | 14 | 10 | 13 | 15 |
+| Silberschatz / 4 | 10 | 8 | 8 | 9 | 9 | 9 | 12 |
+| Belady / 3 | 9 | 10 | 7 | 9 | 10 | 10 | 9 |
+| Belady / 4 | 10 | 8 | 6 | 10 | 6 | 8 | 10 |
+
+No trace Belady, **FIFO, Clock e MFU** aumentaram de 9 para 10 faltas ao passar de 3 para 4 frames. O quarto frame muda a sequência de vítimas: nessas três políticas, as referências 5 e 6 deixam de causar faltas, mas as referências 8, 9 e 12 passam a causá-las; a diferença líquida é uma falta. A referência 4 ainda causa falta nas duas configurações, mas usa frame livre com 4 frames e faz evicção com 3. FIFO segue a idade de carga; Clock percorre os bits `R` desde o ponteiro; MFU usa a contagem desde a carga, com idade como desempate. Nesta cadeia, as decisões de cada uma produzem o mesmo conjunto de passos com faltas, embora usem critérios distintos. LRU, Ótimo, NRU e LFU reduziram as faltas com 4 frames. Os números de Belady para Clock, NRU, LFU e MFU são medições deste código, não valores informados no PDF. `tests/test_simulator.py` protege a matriz e verifica as invariantes após cada passo.
+
+Em `escritas.trace`, com 3 frames, o núcleo mediu os seguintes trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Ótimo `6/3/3`, Clock `8/5/3`, NRU `9/6/2`, LFU `8/5/2` e MFU `6/3/3`. O PDF fornece os trios de FIFO, LRU, Clock e NRU; os outros três são medições deste código. Para reproduzir, use o comando acima trocando a lista de arquivos por `('escritas.trace',)`, a lista de frames por `(3,)` e a última expressão por `(simulator.summary().page_faults, simulator.summary().evictions, simulator.summary().disk_writes)`.
+
+Ainda falta para a entrega:
+
+1. A versão de Python e PySide6 realmente testada e os comandos da CLI e GUI, quando implementadas.
+2. Um experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
 
 Ao alterar uma decisão, atualizar a descrição e a razão aqui, além de manter `docs/architecture.md` alinhado ao código existente.

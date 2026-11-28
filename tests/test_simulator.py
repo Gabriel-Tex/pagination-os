@@ -20,7 +20,7 @@ class SimulatorCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Simulator([], True)
         with self.assertRaises(NotImplementedError):
-            Simulator([], 1, Algorithm.MFU)
+            Simulator([], 1, "desconhecido")
 
         simulator = Simulator([], 3)
         self.assertFalse(simulator.has_next)
@@ -336,6 +336,100 @@ class SimulatorCoreTests(unittest.TestCase):
                 while simulator.has_next:
                     simulator.advance(observe=False)
                 self.assertEqual(simulator.summary().page_faults, expected_faults)
+
+    def test_mfu_hits_and_reloads_use_current_residence_count(self) -> None:
+        pages = (1, 1, 1, 2, 3, 1, 4)
+        refs = [reference(page, step) for step, page in enumerate(pages, 1)]
+        simulator = Simulator(refs, 2, Algorithm.MFU)
+        steps = [simulator.advance() for _ in refs]
+
+        self.assertEqual(steps[2].frames[0].access_count, 3)
+        self.assertEqual(steps[4].evicted_page_id, 1)
+        self.assertEqual(steps[5].evicted_page_id, 2)
+        self.assertEqual(steps[5].frames[1].access_count, 1)
+        self.assertEqual(steps[6].evicted_page_id, 3)
+        self.assertEqual(steps[5].frames[1].page_id, 1)  # Snapshot não muda.
+
+    def test_all_policies_keep_official_silberschatz_results(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "silberschatz2001.trace"
+        expected = {
+            Algorithm.FIFO: (15, 10),
+            Algorithm.LRU: (12, 8),
+            Algorithm.OPT: (9, 8),
+            Algorithm.CLOCK: (14, 9),
+            Algorithm.NRU: (10, 9),
+            Algorithm.LFU: (13, 9),
+            Algorithm.MFU: (15, 12),
+        }
+        refs = read_trace(trace)
+        for algorithm, faults_by_frames in expected.items():
+            for frame_count, expected_faults in zip((3, 4), faults_by_frames):
+                with self.subTest(algorithm=algorithm, frames=frame_count):
+                    simulator = Simulator(refs, frame_count, algorithm)
+                    while simulator.has_next:
+                        simulator.advance(observe=False)
+                    self.assertEqual(simulator.summary().page_faults, expected_faults)
+
+    def test_all_policies_belady_results(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "belady.trace"
+        expected = {
+            Algorithm.FIFO: (9, 10), Algorithm.LRU: (10, 8),
+            Algorithm.OPT: (7, 6), Algorithm.CLOCK: (9, 10),
+            Algorithm.NRU: (10, 6), Algorithm.LFU: (10, 8),
+            Algorithm.MFU: (9, 10),
+        }
+        for algorithm, faults_by_frames in expected.items():
+            for frame_count, expected_faults in zip((3, 4), faults_by_frames):
+                with self.subTest(algorithm=algorithm, frames=frame_count):
+                    simulator = Simulator(read_trace(trace), frame_count, algorithm)
+                    while simulator.has_next:
+                        simulator.advance(observe=False)
+                    self.assertEqual(simulator.summary().page_faults, expected_faults)
+
+    def test_all_policies_write_trace_metrics(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "escritas.trace"
+        expected = {
+            Algorithm.FIFO: (6, 3, 3), Algorithm.LRU: (9, 6, 3),
+            Algorithm.OPT: (6, 3, 3), Algorithm.CLOCK: (8, 5, 3),
+            Algorithm.NRU: (9, 6, 2), Algorithm.LFU: (8, 5, 2),
+            Algorithm.MFU: (6, 3, 3),
+        }
+        for algorithm, metrics in expected.items():
+            with self.subTest(algorithm=algorithm):
+                simulator = Simulator(read_trace(trace), 3, algorithm)
+                while simulator.has_next:
+                    simulator.advance(observe=False)
+                summary = simulator.summary()
+                self.assertEqual(
+                    (summary.page_faults, summary.evictions, summary.disk_writes), metrics
+                )
+
+    def test_all_policies_preserve_state_invariants_after_each_reference(self) -> None:
+        trace = Path(__file__).resolve().parents[1] / "examples" / "escritas.trace"
+        refs = read_trace(trace)
+        for algorithm in Algorithm:
+            for frame_count in (1, 3, 4):
+                with self.subTest(algorithm=algorithm, frames=frame_count):
+                    simulator = Simulator(refs, frame_count, algorithm)
+                    while simulator.has_next:
+                        record = simulator.advance()
+                        residents = {
+                            frame.page_id: frame.frame_id
+                            for frame in record.frames if frame.page_id is not None
+                        }
+                        self.assertEqual(len(record.frames), frame_count)
+                        self.assertEqual(len(residents), sum(f.page_id is not None for f in record.frames))
+                        self.assertEqual(residents, simulator._page_to_frame)
+                        self.assertEqual(record.evictions, max(0, record.page_faults - frame_count))
+                        self.assertLessEqual(record.disk_writes, record.evictions)
+                        for frame in record.frames:
+                            if frame.page_id is None:
+                                self.assertIsNone(frame.loaded_at)
+                                self.assertEqual(frame.access_count, 0)
+                            else:
+                                self.assertLessEqual(frame.loaded_at, record.step)
+                                self.assertLessEqual(frame.last_access_at, record.step)
+                                self.assertGreaterEqual(frame.access_count, 1)
 
 
 if __name__ == "__main__":

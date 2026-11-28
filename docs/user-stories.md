@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-11 concluídas; US-12 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-12 concluídas; US-13 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -155,6 +155,8 @@ US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisit
 **Critérios de aceite:** contagem começa em 1; uma página recarregada não herda acessos da residência anterior; empate remove a carga mais antiga; Silberschatz produz 13 e 9 faltas com 3 e 4 frames.
 
 ### US-12 — Executar MFU
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (maior contagem, desempate, recarga, resultados oficiais dos sete algoritmos, Belady e invariantes por passo; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar MFU, **para** comparar a remoção da página mais acessada desde sua carga.
 

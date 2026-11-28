@@ -116,6 +116,21 @@ def select_lfu_victim(frames: Sequence[_FrequencyPage | None]) -> int:
         raise ValueError("não há página residente para substituir") from exc
 
 
+def select_mfu_victim(frames: Sequence[_FrequencyPage | None]) -> int:
+    """Escolhe a maior contagem desde a carga, desempatando pela carga antiga."""
+
+    # O sinal invertido deixa a maior frequência em primeiro ao usar min().
+    candidates = (
+        (-page.access_count, page.loaded_at, frame_id)
+        for frame_id, page in enumerate(frames)
+        if page is not None
+    )
+    try:
+        return min(candidates)[2]
+    except ValueError as exc:
+        raise ValueError("não há página residente para substituir") from exc
+
+
 def select_opt_victim(
     frames: Sequence[_FuturePage | None],
     next_use_by_page: Mapping[int, int | None],

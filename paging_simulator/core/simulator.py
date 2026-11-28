@@ -19,6 +19,7 @@ from paging_simulator.core.policies import (
     select_fifo_victim,
     select_lru_victim,
     select_lfu_victim,
+    select_mfu_victim,
     select_nru_victim,
     select_opt_victim,
 )
@@ -47,7 +48,7 @@ class Simulator:
     ) -> None:
         if isinstance(frame_count, bool) or not isinstance(frame_count, int) or frame_count < 1:
             raise ValueError("a quantidade de frames deve ser um inteiro maior ou igual a 1")
-        if algorithm not in (Algorithm.FIFO, Algorithm.LRU, Algorithm.OPT, Algorithm.CLOCK, Algorithm.NRU, Algorithm.LFU):
+        if not isinstance(algorithm, Algorithm):
             raise NotImplementedError(f"algoritmo ainda não implementado: {algorithm}")
 
         self.references = tuple(references)
@@ -139,6 +140,8 @@ class Simulator:
                     frame_id = select_nru_victim(self._frames)
                 elif self.algorithm is Algorithm.LFU:
                     frame_id = select_lfu_victim(self._frames)
+                elif self.algorithm is Algorithm.MFU:
+                    frame_id = select_mfu_victim(self._frames)
                 elif self.algorithm is Algorithm.OPT:
                     next_uses = {
                         page.page_id: (
