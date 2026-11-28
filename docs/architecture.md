@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-16 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI com resumo, verbose e validação de entradas. GUI continua planejada.
+> Estado: US-01 a US-17 implementadas. O núcleo processa as sete políticas; a CLI oferece resumo, verbose e validação. `Player` avança e conserva snapshots para a futura GUI. Voltar, reiniciar, executar até o fim e a janela continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -47,6 +47,7 @@ O trace inteiro fica em memória, pois o algoritmo Ótimo precisa conhecer refer
 | `Reference` | Número da página, tipo `R` ou `W` e número da linha de origem para erros e exibição. Uma linha sem letra equivale a `R`. |
 | `FrameState` | Snapshot de um frame: índice, página residente ou vazio, bits `R` e `M`, passo da carga, último acesso e contagem de acessos desde a carga. Os metadados de frame vazio são ausentes. |
 | `StepRecord` | Número do passo, referência, acerto/falta, frame afetado, página carregada, eventual vítima, eventual escrita em disco, estado dos frames, ponteiro Clock e métricas acumuladas. Registra os frames cujos bits `R` foram limpos pela varredura Clock e indica a limpeza periódica do NRU em `nru_reset`. |
+| `PlayerState` | Snapshot imutável da posição visível: frames, registro do passo ou `None` na origem, métricas e ponteiro Clock. |
 | `Summary` | Algoritmo, número de frames e referências, faltas, taxa, evicções, escritas e residentes finais por frame. |
 
 O estado interno do simulador é mutável e privado; os registros expostos à apresentação são imutáveis (`dataclass(frozen=True)` e tuplas). Um mapa `página → índice do frame` permite verificar acertos sem percorrer todos os frames. Não há cópia da memória por byte.
@@ -100,7 +101,7 @@ PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com ve
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Também existem as duas entradas CLI, `paging_simulator/presentation/cli.py`, o núcleo, o leitor, os três traces oficiais e os testes correspondentes, inclusive `tests/test_cli.py`. `Player`, GUI e dependência gráfica continuam planejados.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Também existem as duas entradas CLI, `paging_simulator/presentation/cli.py`, `paging_simulator/presentation/player.py`, o núcleo, o leitor, os três traces oficiais e os testes correspondentes, inclusive `tests/test_cli.py` e `tests/test_player.py`. GUI e dependência gráfica continuam planejadas.
 
 | Arquivo | Função |
 | --- | --- |
@@ -118,7 +119,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `paging_simulator/core/simulator.py` | Mantém frames, mapa de residentes, posições futuras, ponteiro Clock e contadores; aplica referências e entrega passos/resumo. Testes ou diagnóstico verificam invariantes completas. |
 | `paging_simulator/trace.py` | Lê e valida `.trace` para CLI e GUI, preserva números de linha e relata erros de entrada. |
 | `paging_simulator/presentation/__init__.py` | Delimita as saídas textuais e gráficas. |
-| `paging_simulator/presentation/player.py` | Cache incremental de `StepRecord` e cursor de navegação da GUI; não importa Qt nem implementa políticas. |
+| `paging_simulator/presentation/player.py` | Avanço e cache incremental de `StepRecord`, estado imutável para exibição e cursor de navegação; não importa Qt nem implementa políticas. Voltar e executar até o fim seguem planejados. |
 | `paging_simulator/presentation/cli.py` | Processa argumentos, executa a simulação e formata verbose/resumo. A ativação da GUI ainda será adicionada. |
 | `paging_simulator/presentation/gui.py` | Constrói a janela, recebe comandos de navegação, seleciona trace/algoritmo/frames e apresenta estado e métricas. |
 | `paging_simulator/presentation/frame_view.py` | Widget de frames e destaques por passo; recebe somente snapshots e eventos para desenhar. |
@@ -134,7 +135,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `tests/test_policies.py` | Seleção e desempate de cada política, inclusive varredura circular do Clock. |
 | `tests/test_simulator.py` | Transições, limpeza periódica do NRU, invariantes, métricas, traces oficiais e resultados esperados do professor. |
 | `tests/test_cli.py` | Argumentos, resumo, verbose e execução sem dependência gráfica. |
-| `tests/test_player.py` | Avançar, voltar, executar até o fim e reiniciar sem recomputar passos. |
+| `tests/test_player.py` | Confere avanço, snapshots e fim da execução; os testes de voltar, executar até o fim e reiniciar serão adicionados na US-18. |
 | `tests/test_gui.py` | Verificação focal dos controles e da apresentação, executada apenas quando Qt estiver instalado. |
 | `.gitignore` | Excluir caches Python, ambientes virtuais, builds, logs e arquivos locais; preservar traces, documentação e PDFs de contexto. |
 

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-16 concluídas; US-17 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-17 concluídas; US-18 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -223,6 +223,8 @@ A CLI é a forma obrigatória de execução. Este épico pode começar após FIF
 Este épico depende dos registros do núcleo, mas não da CLI nem de Qt. Ele prepara o modo visual e mantém a lógica de voltar fora dos widgets.
 
 ### US-17 — Avançar com histórico incremental
+
+**Estado:** concluída. Evidência: `tests/test_player.py` verifica posição zero, um passo por avanço, fim estável, metadados e snapshots imutáveis de Clock e NRU, sem Qt (`python3 -m unittest discover -s tests -v`).
 
 **Como** usuário da visualização, **quero** avançar uma referência por vez, **para** estudar cada mudança de estado.
 

@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-16 concluídas: o núcleo com sete políticas e a CLI com resumo, verbose e validação de entradas estão implementados. A interface visual ainda será implementada. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-17 concluídas: o núcleo com sete políticas, a CLI e o avanço incremental do `Player` estão implementados. Voltar, reiniciar, executar até o fim e a janela visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -41,6 +41,20 @@ python3 pager.py --algo fifo --frames 3 --trace examples/escritas.trace --verbos
 Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames` recebe inteiro maior ou igual a 1 e `--trace` recebe o caminho de um arquivo informado pelo usuário. O resumo mostra faltas, taxa, evicções, escritas em disco e residentes por frame físico. Em `page_ids`, `.` representa frame vazio, enquanto `0` representa a página zero. Com `--verbose`, cada linha anterior ao resumo mostra passo, página (sufixo `W` para escrita), frames em ordem física, acerto/falta, vítima e eventual escrita em disco.
 
 `python3 pager.py --help` descreve os argumentos. Valor inválido ou arquivo ausente gera erro e código de saída não zero, sem resumo. Linha malformada informa o caminho e o número da linha; o trace inteiro é validado antes de qualquer passo, inclusive no modo verbose. Um trace vazio é válido e produz zero referências, zero faltas e taxa `0.00%`.
+
+## Navegação programática
+
+O `Player` usa o mesmo núcleo e ainda não abre uma janela. Cada chamada a `advance()` calcula uma referência e devolve um `PlayerState` imutável com frames, evento e métricas da posição visível:
+
+```python
+from paging_simulator.core.simulator import Simulator
+from paging_simulator.presentation.player import Player
+from paging_simulator.trace import read_trace
+
+player = Player(Simulator(read_trace("examples/escritas.trace"), frame_count=3))
+state = player.advance()
+print(state.position, state.frames, state.record)
+```
 
 ## Verificação atual
 
