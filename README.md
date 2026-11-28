@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-13 concluídas: o núcleo com sete políticas e a entrada obrigatória de linha de comando estão implementados. O resumo formatado, o modo verbose e a interface visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-14 concluídas: o núcleo com sete políticas e a CLI com resumo final estão implementados. O modo verbose e a interface visual ainda serão implementados. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -37,7 +37,7 @@ python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace
 python3 -m paging_simulator --algo nru --frames 4 --trace examples/belady.trace
 ```
 
-Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames` recebe inteiro maior ou igual a 1 e `--trace` recebe o caminho de um arquivo informado pelo usuário. Nesta etapa a saída é o registro `Summary` do núcleo. A formatação final e a impressão por referência com `--verbose` pertencem às próximas histórias.
+Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames` recebe inteiro maior ou igual a 1 e `--trace` recebe o caminho de um arquivo informado pelo usuário. O resumo mostra faltas, taxa, evicções, escritas em disco e residentes por frame físico. Em `page_ids`, `.` representa frame vazio, enquanto `0` representa a página zero. A impressão por referência com `--verbose` pertence à próxima história.
 
 ## Verificação atual
 

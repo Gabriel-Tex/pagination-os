@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-13 concluídas; US-14 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-14 concluídas; US-15 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -183,6 +183,8 @@ A CLI é a forma obrigatória de execução. Este épico pode começar após FIF
 **Critérios de aceite:** `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace` funciona após o clone sem instalação do pacote; `python3 -m paging_simulator` produz o mesmo resultado; cada um dos sete valores de `--algo` seleciona sua política; qualquer caminho de trace válido e `N >= 1` é aceito; importar ou executar a CLI não exige PySide6.
 
 ### US-14 — Imprimir resumo final completo
+
+**Estado:** concluída. Evidência: `tests/test_cli.py` compara o resumo LRU oficial, distingue página zero de frame vazio, verifica trace vazio e comprova que a execução de resumo cria apenas o snapshot final (`python3 -m unittest discover -s tests -v`).
 
 **Como** usuário da CLI, **quero** um resumo legível da execução, **para** comparar desempenho e residentes finais.
 

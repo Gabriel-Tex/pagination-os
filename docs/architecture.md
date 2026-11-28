@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-13 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI. Resumo formatado, verbose e GUI continuam planejados.
+> Estado: US-01 a US-14 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI com resumo formatado. Verbose e GUI continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -84,7 +84,7 @@ O `Simulator` executa o ciclo comum: verifica se a página está residente; em a
 
 ### CLI obrigatória
 
-Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. Até US-14/US-15, a saída é o `Summary` bruto do núcleo e `--verbose` é aceito sem impressão por passo.
+Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. O resumo já é formatado; até US-15, `--verbose` é aceito sem impressão por passo.
 
 O leitor aceita número de página decimal não negativo e acesso opcional `R`/`W`, sem distinguir maiúsculas de minúsculas. Aceita espaços ou tabs, linhas LF/CRLF, BOM UTF-8 no início do arquivo e acesso junto ao número (`7w`) ou separado (`7 W`). `#` inicia comentário de linha inteira ou ao fim de uma referência; linhas vazias são ignoradas. Essas variações têm interpretação única. Tokens restantes, acesso desconhecido, número negativo ou linha que não permita identificar uma única referência válida produzem erro claro com arquivo e linha. O trace inteiro é validado antes da simulação. Arquivo vazio é válido: o resumo tem zero referências, zero faltas e taxa `0.00%`.
 

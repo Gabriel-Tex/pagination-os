@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 from typing import Sequence
 
-from paging_simulator.core.models import Algorithm
+from paging_simulator.core.models import Algorithm, Summary
 from paging_simulator.core.simulator import Simulator
 from paging_simulator.trace import TraceError, read_trace
 
@@ -34,6 +34,30 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def format_summary(summary: Summary) -> str:
+    """Formata métricas e residentes finais na ordem física dos frames."""
+
+    frame_ids = [str(frame.frame_id) for frame in summary.final_frames]
+    page_ids = [str(frame.page_id) if frame.page_id is not None else "." for frame in summary.final_frames]
+    widths = [max(len(frame_id), len(page_id)) for frame_id, page_id in zip(frame_ids, page_ids)]
+    frame_row = "  ".join(value.rjust(width) for value, width in zip(frame_ids, widths))
+    page_row = "  ".join(value.rjust(width) for value, width in zip(page_ids, widths))
+    return "\n".join(
+        (
+            f"Algoritmo: {summary.algorithm.value.upper()}",
+            f"Frames: {summary.frame_count}",
+            f"Referências: {summary.references}",
+            f"Faltas de página: {summary.page_faults}",
+            f"Taxa de faltas: {summary.fault_rate:.2f}%",
+            f"Evicções: {summary.evictions}",
+            f"Escritas em disco: {summary.disk_writes}",
+            "Conjunto residente final:",
+            f"frame_ids:  {frame_row}",
+            f"page_ids:   {page_row}",
+        )
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Lê os argumentos, valida o trace e executa a política solicitada."""
 
@@ -49,5 +73,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     simulator = Simulator(references, args.frames, Algorithm(args.algo))
     while simulator.has_next:
         simulator.advance(observe=False)
-    print(simulator.summary())
+    print(format_summary(simulator.summary()))
     return 0
