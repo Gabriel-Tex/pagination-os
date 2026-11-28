@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Mapping, Protocol, Sequence
 
 
@@ -21,6 +22,21 @@ class _FuturePage(_LoadedPage, Protocol):
     """Identidade e idade necessárias à escolha Ótima."""
 
     page_id: int
+
+
+class _ClockPage(Protocol):
+    """Bit de referência consultado pela varredura circular."""
+
+    referenced: bool
+
+
+@dataclass(frozen=True)
+class ClockSelection:
+    """Resultado da varredura, sem modificar os frames de entrada."""
+
+    victim_frame: int
+    cleared_frames: tuple[int, ...]
+    next_hand: int
 
 
 def select_fifo_victim(frames: Sequence[_LoadedPage | None]) -> int:
@@ -87,3 +103,33 @@ def select_opt_victim(
     if not candidates:
         raise ValueError("não há página residente para substituir")
     return max(candidates)[-1]
+
+
+def select_clock_victim(frames: Sequence[_ClockPage | None], hand: int) -> ClockSelection:
+    """Varre circularmente desde `hand` e concede segunda chance a `R = 1`.
+
+    A cópia local dos bits permite encontrar a vítima sem modificar o estado.
+    O simulador aplica as limpezas e move o ponteiro apenas nesta evicção.
+    """
+
+    if not frames or not 0 <= hand < len(frames):
+        raise ValueError("ponteiro Clock inválido")
+
+    bits = []
+    for page in frames:
+        if page is None:
+            raise ValueError("Clock exige todos os frames ocupados")
+        bits.append(page.referenced)
+
+    cleared = []
+    position = hand
+    while bits[position]:
+        bits[position] = False
+        cleared.append(position)
+        position = (position + 1) % len(frames)
+
+    return ClockSelection(
+        victim_frame=position,
+        cleared_frames=tuple(cleared),
+        next_hand=(position + 1) % len(frames),
+    )

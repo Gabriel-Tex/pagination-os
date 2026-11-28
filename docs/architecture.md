@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de substituição de páginas
 
-> Estado: US-01 a US-08 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU e Ótimo; a seleção está em `policies.py`. As outras políticas e interfaces continuam planejadas.
+> Estado: US-01 a US-09 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU, Ótimo e Clock; a seleção está em `policies.py`. NRU, LFU, MFU e interfaces continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -46,7 +46,7 @@ O trace inteiro fica em memória, pois o algoritmo Ótimo precisa conhecer refer
 | --- | --- |
 | `Reference` | Número da página, tipo `R` ou `W` e número da linha de origem para erros e exibição. Uma linha sem letra equivale a `R`. |
 | `FrameState` | Snapshot de um frame: índice, página residente ou vazio, bits `R` e `M`, passo da carga, último acesso e contagem de acessos desde a carga. Os metadados de frame vazio são ausentes. |
-| `StepRecord` | Número do passo, referência, acerto/falta, frame afetado, página carregada, eventual vítima, eventual escrita em disco, estado dos frames, ponteiro Clock e métricas acumuladas. Pode indicar que houve limpeza periódica dos bits `R`. |
+| `StepRecord` | Número do passo, referência, acerto/falta, frame afetado, página carregada, eventual vítima, eventual escrita em disco, estado dos frames, ponteiro Clock e métricas acumuladas. Registra os frames cujos bits `R` foram limpos pela varredura Clock; poderá indicar também a limpeza periódica do NRU. |
 | `Summary` | Algoritmo, número de frames e referências, faltas, taxa, evicções, escritas e residentes finais por frame. |
 
 O estado interno do simulador é mutável e privado; os registros expostos à apresentação são imutáveis (`dataclass(frozen=True)` e tuplas). Um mapa `página → índice do frame` permite verificar acertos sem percorrer todos os frames. Não há cópia da memória por byte.
@@ -78,7 +78,7 @@ O `Simulator` executa o ciclo comum: verifica se a página está residente; em a
 | LFU | Menor contagem de acessos desde a carga; empate pela carga mais antiga. |
 | MFU | Maior contagem de acessos desde a carga; empate pela carga mais antiga. |
 
-`R` e `M` existem no estado compartilhado para que as regras e a GUI possam mostrá-los; `M` é necessário para a métrica de escritas em **todos** os algoritmos. O núcleo atualiza os metadados de forma uniforme, embora certas políticas não os consultem. A seleção do Clock deve devolver também quais bits `R` foram limpos e a próxima posição do ponteiro, permitindo que o `Simulator` faça a transição e emita um registro fiel sem deixar a apresentação inferir efeitos internos.
+`R` e `M` existem no estado compartilhado para que as regras e a GUI possam mostrá-los; `M` é necessário para a métrica de escritas em **todos** os algoritmos. O núcleo atualiza os metadados de forma uniforme, embora certas políticas não os consultem. A seleção do Clock devolve a vítima, quais bits `R` serão limpos e a próxima posição do ponteiro; o `Simulator` aplica essa decisão e emite um registro fiel sem deixar a apresentação inferir efeitos internos.
 
 ## 5. Entradas, saídas e interface visual
 

@@ -15,6 +15,7 @@ from paging_simulator.core.models import (
     Summary,
 )
 from paging_simulator.core.policies import (
+    select_clock_victim,
     select_fifo_victim,
     select_lru_victim,
     select_opt_victim,
@@ -44,7 +45,7 @@ class Simulator:
     ) -> None:
         if isinstance(frame_count, bool) or not isinstance(frame_count, int) or frame_count < 1:
             raise ValueError("a quantidade de frames deve ser um inteiro maior ou igual a 1")
-        if algorithm not in (Algorithm.FIFO, Algorithm.LRU, Algorithm.OPT):
+        if algorithm not in (Algorithm.FIFO, Algorithm.LRU, Algorithm.OPT, Algorithm.CLOCK):
             raise NotImplementedError(f"algoritmo ainda não implementado: {algorithm}")
 
         self.references = tuple(references)
@@ -56,6 +57,7 @@ class Simulator:
         self._page_faults = 0
         self._evictions = 0
         self._disk_writes = 0
+        self._clock_hand = 0
         self._future_uses: dict[int, deque[int]] = {}
         if algorithm is Algorithm.OPT:
             for position, reference in enumerate(self.references):
@@ -114,6 +116,7 @@ class Simulator:
         hit = frame_id is not None
         evicted_page_id = None
         disk_write = False
+        cleared_reference_frames: tuple[int, ...] = ()
 
         if hit:
             page = self._frames[frame_id]
@@ -130,7 +133,7 @@ class Simulator:
                     frame_id = select_fifo_victim(self._frames)
                 elif self.algorithm is Algorithm.LRU:
                     frame_id = select_lru_victim(self._frames)
-                else:
+                elif self.algorithm is Algorithm.OPT:
                     next_uses = {
                         page.page_id: (
                             self._future_uses[page.page_id][0]
@@ -141,6 +144,17 @@ class Simulator:
                         if page is not None
                     }
                     frame_id = select_opt_victim(self._frames, next_uses)
+                else:
+                    selection = select_clock_victim(self._frames, self._clock_hand)
+                    frame_id = selection.victim_frame
+                    cleared_reference_frames = selection.cleared_frames
+                    # O seletor só decide: o núcleo aplica as limpezas antes
+                    # de instalar a página nova e preserva os bits dos demais.
+                    for cleared_frame in cleared_reference_frames:
+                        resident = self._frames[cleared_frame]
+                        assert resident is not None
+                        resident.referenced = False
+                    self._clock_hand = selection.next_hand
                 victim = self._frames[frame_id]
                 assert victim is not None  # A seleção ocorre só com memória cheia.
                 evicted_page_id = victim.page_id
@@ -175,10 +189,11 @@ class Simulator:
             evicted_page_id=evicted_page_id,
             disk_write=disk_write,
             frames=self.frame_states(),
-            clock_hand=None,
+            clock_hand=self._clock_hand if self.algorithm is Algorithm.CLOCK else None,
             page_faults=self._page_faults,
             evictions=self._evictions,
             disk_writes=self._disk_writes,
+            cleared_reference_frames=cleared_reference_frames,
         )
 
     def summary(self) -> Summary:

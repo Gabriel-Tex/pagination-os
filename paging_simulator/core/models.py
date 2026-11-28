@@ -65,6 +65,8 @@ class StepRecord:
     `loaded_page_id` identifica a página que entrou; `evicted_page_id` só existe
     quando não havia frame livre. `clock_hand` é `None` fora do Clock.
     `nru_reset` informa a limpeza periódica de R após a referência.
+    `cleared_reference_frames` registra os frames visitados com R = 1 pelo
+    Clock, inclusive a vítima se ela recebeu segunda chance antes de sair.
     """
 
     step: int
@@ -80,6 +82,7 @@ class StepRecord:
     evictions: int
     disk_writes: int
     nru_reset: bool = False
+    cleared_reference_frames: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-08 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU e Ótimo estão em `paging_simulator/core/policies.py`. Os demais algoritmos e a matriz experimental completa continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-09 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU, Ótimo e Clock estão em `paging_simulator/core/policies.py`. NRU, LFU, MFU e a matriz experimental completa continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
 
 ## 1. Contrato e finalidade do documento
 
@@ -34,6 +34,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 | `StepRecord` | Passo, referência, acerto/falta, frame afetado, entrada, vítima, escrita, frames, ponteiro Clock e contadores | Relatar uma transição completa. A apresentação não reconstrói a decisão a partir do estado final. |
 | `Summary` | Algoritmo, frames, referências, faltas, taxa, evicções, escritas, residentes finais | Reunir a saída final sem cálculos na camada visual. |
 | `Simulator` | Frames, índice de residentes, referência atual, contadores e dados da política | Aplicar uma referência por vez, emitir `StepRecord` quando solicitado e fornecer `Summary`. |
+| `ClockSelection` | Vítima, frames com `R` limpo, próximo ponteiro | Resultado imutável da varredura Clock; o simulador aplica as alterações após receber a decisão. Implementado. |
 | `Player` | `Simulator`, lista de registros já calculados e cursor | Avançar, voltar, reiniciar e executar até o fim na GUI, reaproveitando snapshots. |
 | Janela Qt e widget de frames | Controles, rótulos e representação visual dos `FrameState` | Exibir a execução e receber ações do usuário; não selecionar vítimas. |
 
@@ -104,6 +105,8 @@ Na US-06, FIFO produziu **15/10 faltas** em `silberschatz2001.trace` e **9/10 fa
 Na US-07, LRU produziu **12/8 faltas** em `silberschatz2001.trace` e **10/8 faltas** em `belady.trace`, para 3/4 frames. Os dez primeiros estados do trace Silberschatz com 3 frames coincidem com o exemplo verbose do enunciado. Em `escritas.trace` com 3 frames, mediu **9 faltas, 6 evicções e 3 escritas** (`tests/test_simulator.py`).
 
 Na US-08, Ótimo produziu **9/8 faltas** em `silberschatz2001.trace` e **7/6 faltas** em `belady.trace`, para 3/4 frames (`tests/test_simulator.py`). O simulador constrói filas de posições futuras somente para Ótimo, consome a posição atual antes da decisão e passa a próxima posição de cada residente à função de escolha. Páginas sem novo acesso têm prioridade; empates usam carga antiga. Um teste com duas cadeias de mesma abertura e futuros diferentes confirma que a vítima depende do trace recebido.
+
+Na US-09, Clock produziu **14/9 faltas** em `silberschatz2001.trace` com 3/4 frames e **8 faltas, 5 evicções e 3 escritas** em `escritas.trace` com 3 frames (`tests/test_simulator.py`). `ClockSelection` calcula a varredura em uma cópia dos bits `R`; o simulador limpa os bits visitados, substitui a vítima e move o ponteiro apenas durante a evicção. `StepRecord.cleared_reference_frames` preserva os frames percorridos, inclusive quando o frame da vítima recebeu segunda chance antes de ser substituído.
 
 Antes da entrega, acrescentar a este documento:
 

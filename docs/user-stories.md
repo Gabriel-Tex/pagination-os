@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-08 concluídas; US-09 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-09 concluídas; US-10 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -119,6 +119,8 @@ US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisit
 **Critérios de aceite:** página sem novo uso tem prioridade sobre página com uso futuro; empate entre páginas sem novo uso escolhe a carga mais antiga; o resultado depende do trace informado, sem sequência fixa; Silberschatz produz 9 e 8 faltas com 3 e 4 frames; Belady produz 7 e 6; o acesso atual nunca é confundido com “próximo uso”.
 
 ### US-09 — Executar Segunda Chance/Clock
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (varredura circular, bits, ponteiro, um frame e métricas oficiais; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar Clock, **para** observar a substituição guiada por bit de referência e ponteiro circular.
 

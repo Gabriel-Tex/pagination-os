@@ -219,6 +219,55 @@ class SimulatorCoreTests(unittest.TestCase):
                         simulator.advance(observe=False)
                     self.assertEqual(simulator.summary().page_faults, faults)
 
+    def test_clock_pointer_and_reference_bits_change_only_on_eviction(self) -> None:
+        simulator = Simulator(
+            [reference(page, step) for step, page in enumerate((1, 2, 3, 4, 2, 5), 1)],
+            frame_count=3,
+            algorithm=Algorithm.CLOCK,
+        )
+        first_three = [simulator.advance() for _ in range(3)]
+        self.assertEqual([record.clock_hand for record in first_three], [0, 0, 0])
+        fourth = simulator.advance()
+        self.assertEqual((fourth.evicted_page_id, fourth.clock_hand), (1, 1))
+        self.assertEqual(fourth.cleared_reference_frames, (0, 1, 2))
+        self.assertEqual([frame.referenced for frame in fourth.frames], [True, False, False])
+
+        hit = simulator.advance()
+        self.assertTrue(hit.hit)
+        self.assertEqual(hit.clock_hand, 1)
+        self.assertTrue(hit.frames[1].referenced)
+
+        sixth = simulator.advance()
+        self.assertEqual((sixth.evicted_page_id, sixth.clock_hand), (3, 0))
+        self.assertEqual(sixth.cleared_reference_frames, (1,))
+        self.assertEqual([frame.page_id for frame in sixth.frames], [4, 2, 5])
+        self.assertEqual([frame.referenced for frame in sixth.frames], [True, False, True])
+
+    def test_clock_official_fault_and_write_metrics(self) -> None:
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        expected = {
+            ("silberschatz2001.trace", 3): (14, 11, 0),
+            ("silberschatz2001.trace", 4): (9, 5, 0),
+            ("escritas.trace", 3): (8, 5, 3),
+        }
+        for (filename, frame_count), metrics in expected.items():
+            with self.subTest(trace=filename, frames=frame_count):
+                simulator = Simulator(read_trace(examples / filename), frame_count, Algorithm.CLOCK)
+                while simulator.has_next:
+                    simulator.advance(observe=False)
+                summary = simulator.summary()
+                self.assertEqual(
+                    (summary.page_faults, summary.evictions, summary.disk_writes),
+                    metrics,
+                )
+
+    def test_clock_with_one_frame_wraps_to_zero(self) -> None:
+        simulator = Simulator([reference(1, 1), reference(2, 2)], 1, Algorithm.CLOCK)
+        simulator.advance()
+        second = simulator.advance()
+        self.assertEqual((second.evicted_page_id, second.clock_hand), (1, 0))
+        self.assertEqual(second.cleared_reference_frames, (0,))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,8 @@ import unittest
 from dataclasses import dataclass
 
 from paging_simulator.core.policies import (
+    ClockSelection,
+    select_clock_victim,
     select_fifo_victim,
     select_lru_victim,
     select_opt_victim,
@@ -58,6 +60,30 @@ class OptimalPolicyTests(unittest.TestCase):
         self.assertEqual(select_opt_victim(frames, {7: 10, 8: 10}), 1)
         with self.assertRaises(ValueError):
             select_opt_victim((None,), {})
+
+
+@dataclass(frozen=True)
+class ClockResident:
+    referenced: bool
+
+
+class ClockPolicyTests(unittest.TestCase):
+    def test_circular_scan_clears_used_pages_and_stops_at_zero(self) -> None:
+        frames = (ClockResident(True), ClockResident(True), ClockResident(False))
+        self.assertEqual(select_clock_victim(frames, 0), ClockSelection(2, (0, 1), 0))
+        self.assertEqual(frames[0].referenced, True)  # A seleção é pura.
+
+    def test_all_referenced_pages_terminate_after_second_chance(self) -> None:
+        frames = (ClockResident(True), ClockResident(True), ClockResident(True))
+        self.assertEqual(select_clock_victim(frames, 1), ClockSelection(1, (1, 2, 0), 2))
+
+    def test_invalid_hand_or_free_frame_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            select_clock_victim((), 0)
+        with self.assertRaises(ValueError):
+            select_clock_victim((ClockResident(False),), 1)
+        with self.assertRaises(ValueError):
+            select_clock_victim((None, ClockResident(False)), 0)
 
 
 if __name__ == "__main__":
