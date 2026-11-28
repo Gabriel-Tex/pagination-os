@@ -1,6 +1,6 @@
-# Arquitetura planejada — simulador de substituição de páginas
+# Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-09 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU, Ótimo e Clock; a seleção está em `policies.py`. NRU, LFU, MFU e interfaces continuam planejados.
+> Estado: US-01 a US-10 implementadas. O núcleo processa acertos, faltas, evicções e métricas com FIFO, LRU, Ótimo, Clock e NRU; a seleção está em `policies.py`. LFU, MFU e interfaces continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -46,7 +46,7 @@ O trace inteiro fica em memória, pois o algoritmo Ótimo precisa conhecer refer
 | --- | --- |
 | `Reference` | Número da página, tipo `R` ou `W` e número da linha de origem para erros e exibição. Uma linha sem letra equivale a `R`. |
 | `FrameState` | Snapshot de um frame: índice, página residente ou vazio, bits `R` e `M`, passo da carga, último acesso e contagem de acessos desde a carga. Os metadados de frame vazio são ausentes. |
-| `StepRecord` | Número do passo, referência, acerto/falta, frame afetado, página carregada, eventual vítima, eventual escrita em disco, estado dos frames, ponteiro Clock e métricas acumuladas. Registra os frames cujos bits `R` foram limpos pela varredura Clock; poderá indicar também a limpeza periódica do NRU. |
+| `StepRecord` | Número do passo, referência, acerto/falta, frame afetado, página carregada, eventual vítima, eventual escrita em disco, estado dos frames, ponteiro Clock e métricas acumuladas. Registra os frames cujos bits `R` foram limpos pela varredura Clock e indica a limpeza periódica do NRU em `nru_reset`. |
 | `Summary` | Algoritmo, número de frames e referências, faltas, taxa, evicções, escritas e residentes finais por frame. |
 
 O estado interno do simulador é mutável e privado; os registros expostos à apresentação são imutáveis (`dataclass(frozen=True)` e tuplas). Um mapa `página → índice do frame` permite verificar acertos sem percorrer todos os frames. Não há cópia da memória por byte.

@@ -30,6 +30,13 @@ class _ClockPage(Protocol):
     referenced: bool
 
 
+class _NruPage(_LoadedPage, Protocol):
+    """Bits usados na classe de substituição NRU."""
+
+    referenced: bool
+    modified: bool
+
+
 @dataclass(frozen=True)
 class ClockSelection:
     """Resultado da varredura, sem modificar os frames de entrada."""
@@ -66,6 +73,20 @@ def select_lru_victim(frames: Sequence[_RecentlyUsedPage | None]) -> int:
 
     candidates = (
         (page.last_access_at, page.loaded_at, frame_id)
+        for frame_id, page in enumerate(frames)
+        if page is not None
+    )
+    try:
+        return min(candidates)[2]
+    except ValueError as exc:
+        raise ValueError("não há página residente para substituir") from exc
+
+
+def select_nru_victim(frames: Sequence[_NruPage | None]) -> int:
+    """Escolhe a menor classe `2·R + M`, com desempate pela carga antiga."""
+
+    candidates = (
+        (2 * page.referenced + page.modified, page.loaded_at, frame_id)
         for frame_id, page in enumerate(frames)
         if page is not None
     )

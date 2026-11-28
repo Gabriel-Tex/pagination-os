@@ -20,7 +20,7 @@ class SimulatorCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Simulator([], True)
         with self.assertRaises(NotImplementedError):
-            Simulator([], 1, Algorithm.NRU)
+            Simulator([], 1, Algorithm.LFU)
 
         simulator = Simulator([], 3)
         self.assertFalse(simulator.has_next)
@@ -267,6 +267,52 @@ class SimulatorCoreTests(unittest.TestCase):
         second = simulator.advance()
         self.assertEqual((second.evicted_page_id, second.clock_hand), (1, 0))
         self.assertEqual(second.cleared_reference_frames, (0,))
+
+    def test_nru_resets_after_fourth_reference_and_preserves_modified_bit(self) -> None:
+        accesses = (
+            (1, AccessType.WRITE), (2, AccessType.READ),
+            (3, AccessType.READ), (4, AccessType.WRITE),
+            (5, AccessType.READ), (1, AccessType.READ),
+            (5, AccessType.READ), (1, AccessType.READ),
+            (6, AccessType.READ), (6, AccessType.READ),
+            (6, AccessType.READ), (6, AccessType.READ),
+        )
+        refs = [reference(page, step, access) for step, (page, access) in enumerate(accesses, 1)]
+        simulator = Simulator(refs, 4, Algorithm.NRU)
+        steps = [simulator.advance() for _ in refs]
+
+        self.assertEqual([s.step for s in steps if s.nru_reset], [4, 8, 12])
+        self.assertEqual(steps[3].loaded_page_id, 4)  # Reset também após falta.
+        self.assertTrue(all(not f.referenced for f in steps[3].frames))
+        self.assertEqual([f.modified for f in steps[3].frames], [True, False, False, True])
+        self.assertEqual(steps[4].evicted_page_id, 2)  # Classe 0 vence classe 1.
+        self.assertTrue(steps[7].hit)
+        self.assertTrue(all(not f.referenced for f in steps[7].frames if f.page_id is not None))
+        self.assertEqual(steps[7].frames[0].modified, True)
+        self.assertTrue(all(not f.referenced for f in steps[11].frames if f.page_id is not None))
+        self.assertEqual(steps[3].frames[1].page_id, 2)  # Snapshot anterior é imutável.
+
+        unobserved = Simulator(refs, 4, Algorithm.NRU)
+        while unobserved.has_next:
+            unobserved.advance(observe=False)
+        self.assertEqual(unobserved.summary(), simulator.summary())
+
+    def test_nru_official_fault_and_write_metrics(self) -> None:
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        expected = {
+            ("silberschatz2001.trace", 3): (10, 7, 0),
+            ("silberschatz2001.trace", 4): (9, 5, 0),
+            ("escritas.trace", 3): (9, 6, 2),
+        }
+        for (filename, frame_count), metrics in expected.items():
+            with self.subTest(trace=filename, frames=frame_count):
+                simulator = Simulator(read_trace(examples / filename), frame_count, Algorithm.NRU)
+                while simulator.has_next:
+                    simulator.advance(observe=False)
+                summary = simulator.summary()
+                self.assertEqual(
+                    (summary.page_faults, summary.evictions, summary.disk_writes), metrics
+                )
 
 
 if __name__ == "__main__":

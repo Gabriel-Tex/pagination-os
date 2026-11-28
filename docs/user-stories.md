@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-09 concluídas; US-10 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-10 concluídas; US-11 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -131,6 +131,8 @@ US-07 a US-12 podem ser implementadas em qualquer ordem após seus pré-requisit
 **Critérios de aceite:** acertos e cargas em frames livres não movem o ponteiro; a varredura é circular e termina mesmo quando todos os bits começam em 1; os bits limpos e o ponteiro após a evicção aparecem no snapshot; a vítima obedece à varredura, sem desempate global por idade; Silberschatz produz 14 e 9 faltas com 3 e 4 frames.
 
 ### US-10 — Executar NRU
+
+**Estado:** concluída. Evidência: `tests/test_policies.py` e `tests/test_simulator.py` (classes, desempate, reset nos passos 4/8/12, imutabilidade, equivalência sem observação e métricas oficiais; `python3 -m unittest discover -s tests -v`).
 
 **Como** usuário, **quero** executar NRU, **para** comparar páginas conforme uso recente e modificação.
 

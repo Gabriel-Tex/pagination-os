@@ -18,6 +18,7 @@ from paging_simulator.core.policies import (
     select_clock_victim,
     select_fifo_victim,
     select_lru_victim,
+    select_nru_victim,
     select_opt_victim,
 )
 
@@ -45,7 +46,7 @@ class Simulator:
     ) -> None:
         if isinstance(frame_count, bool) or not isinstance(frame_count, int) or frame_count < 1:
             raise ValueError("a quantidade de frames deve ser um inteiro maior ou igual a 1")
-        if algorithm not in (Algorithm.FIFO, Algorithm.LRU, Algorithm.OPT, Algorithm.CLOCK):
+        if algorithm not in (Algorithm.FIFO, Algorithm.LRU, Algorithm.OPT, Algorithm.CLOCK, Algorithm.NRU):
             raise NotImplementedError(f"algoritmo ainda não implementado: {algorithm}")
 
         self.references = tuple(references)
@@ -133,6 +134,8 @@ class Simulator:
                     frame_id = select_fifo_victim(self._frames)
                 elif self.algorithm is Algorithm.LRU:
                     frame_id = select_lru_victim(self._frames)
+                elif self.algorithm is Algorithm.NRU:
+                    frame_id = select_nru_victim(self._frames)
                 elif self.algorithm is Algorithm.OPT:
                     next_uses = {
                         page.page_id: (
@@ -144,7 +147,7 @@ class Simulator:
                         if page is not None
                     }
                     frame_id = select_opt_victim(self._frames, next_uses)
-                else:
+                elif self.algorithm is Algorithm.CLOCK:
                     selection = select_clock_victim(self._frames, self._clock_hand)
                     frame_id = selection.victim_frame
                     cleared_reference_frames = selection.cleared_frames
@@ -175,6 +178,15 @@ class Simulator:
             self._page_to_frame[reference.page_id] = frame_id
             self._page_faults += 1
 
+        # O reset vem depois do acesso, inclusive quando a 4ª referência carrega
+        # uma página. Assim a próxima escolha vê R = 0 e o snapshot já mostra
+        # os bits limpos; M permanece até a evicção.
+        nru_reset = self.algorithm is Algorithm.NRU and step % 4 == 0
+        if nru_reset:
+            for resident in self._frames:
+                if resident is not None:
+                    resident.referenced = False
+
         # O passo só avança depois que frames, mapa e métricas foram atualizados.
         self._position = step
         if not observe:
@@ -193,6 +205,7 @@ class Simulator:
             page_faults=self._page_faults,
             evictions=self._evictions,
             disk_writes=self._disk_writes,
+            nru_reset=nru_reset,
             cleared_reference_frames=cleared_reference_frames,
         )
 

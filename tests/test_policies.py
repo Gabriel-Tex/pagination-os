@@ -8,6 +8,7 @@ from paging_simulator.core.policies import (
     select_clock_victim,
     select_fifo_victim,
     select_lru_victim,
+    select_nru_victim,
     select_opt_victim,
 )
 
@@ -40,6 +41,32 @@ class LruPolicyTests(unittest.TestCase):
         self.assertEqual(select_lru_victim(frames), 1)
         with self.assertRaises(ValueError):
             select_lru_victim((None, None))
+
+
+@dataclass(frozen=True)
+class NruResident:
+    loaded_at: int
+    referenced: bool
+    modified: bool
+
+
+class NruPolicyTests(unittest.TestCase):
+    def test_class_order_and_oldest_load_tiebreak(self) -> None:
+        pages = (
+            NruResident(1, True, True),   # classe 3
+            NruResident(2, True, False),  # classe 2
+            NruResident(3, False, True),  # classe 1
+            NruResident(4, False, False),  # classe 0
+        )
+        for lowest_class, expected in enumerate((3, 2, 1, 0)):
+            with self.subTest(lowest_class=lowest_class):
+                self.assertEqual(select_nru_victim(pages[: 4 - lowest_class]), expected)
+        self.assertEqual(
+            select_nru_victim((NruResident(7, False, True), NruResident(2, False, True))),
+            1,
+        )
+        with self.assertRaises(ValueError):
+            select_nru_victim((None,))
 
 
 @dataclass(frozen=True)

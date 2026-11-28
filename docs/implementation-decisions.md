@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-09 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU, Ótimo e Clock estão em `paging_simulator/core/policies.py`. NRU, LFU, MFU e a matriz experimental completa continuam planejados. Após cada funcionalidade, registrar aqui a decisão efetivamente adotada e a evidência de verificação.
+> Estado: US-01 a US-10 implementadas. O núcleo contabiliza faltas, evicções e escritas; FIFO, LRU, Ótimo, Clock e NRU estão em `paging_simulator/core/policies.py`. LFU, MFU e a matriz experimental completa continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -87,7 +87,7 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 ## 7. Evidência a preencher após a implementação
 
-**Ainda não há as sete políticas nem a matriz experimental completa.** Os números abaixo são valores de referência fornecidos pelo professor, não resultados obtidos neste repositório:
+**Ainda não há as sete políticas nem a matriz experimental completa.** Os números abaixo são valores de referência fornecidos pelo professor; os resultados medidos até aqui estão nos parágrafos seguintes:
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -98,7 +98,7 @@ O `Player` guardará registros apenas até o ponto mais avançado visitado. Volt
 
 Com `escritas.trace` e 3 frames, o enunciado informa os trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`.
 
-Resultado já medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os resultados de escrita das outras políticas permanecem pendentes.
+Resultado medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os resultados das demais políticas aparecem nas entradas das respectivas histórias ou permanecem para US-25.
 
 Na US-06, FIFO produziu **15/10 faltas** em `silberschatz2001.trace` e **9/10 faltas** em `belady.trace`, para 3/4 frames, respectivamente (`tests/test_simulator.py`). O aumento de 9 para 10 no segundo trace reproduz a anomalia de Belady para FIFO. A comparação dos sete algoritmos permanece para US-24.
 
@@ -107,6 +107,8 @@ Na US-07, LRU produziu **12/8 faltas** em `silberschatz2001.trace` e **10/8 falt
 Na US-08, Ótimo produziu **9/8 faltas** em `silberschatz2001.trace` e **7/6 faltas** em `belady.trace`, para 3/4 frames (`tests/test_simulator.py`). O simulador constrói filas de posições futuras somente para Ótimo, consome a posição atual antes da decisão e passa a próxima posição de cada residente à função de escolha. Páginas sem novo acesso têm prioridade; empates usam carga antiga. Um teste com duas cadeias de mesma abertura e futuros diferentes confirma que a vítima depende do trace recebido.
 
 Na US-09, Clock produziu **14/9 faltas** em `silberschatz2001.trace` com 3/4 frames e **8 faltas, 5 evicções e 3 escritas** em `escritas.trace` com 3 frames (`tests/test_simulator.py`). `ClockSelection` calcula a varredura em uma cópia dos bits `R`; o simulador limpa os bits visitados, substitui a vítima e move o ponteiro apenas durante a evicção. `StepRecord.cleared_reference_frames` preserva os frames percorridos, inclusive quando o frame da vítima recebeu segunda chance antes de ser substituído.
+
+Na US-10, NRU produziu **10/9 faltas** em `silberschatz2001.trace` com 3/4 frames e **9 faltas, 6 evicções e 2 escritas** em `escritas.trace` com 3 frames (`tests/test_simulator.py`). A seleção usa a menor classe `2·R + M` e desempata por `loaded_at`. O simulador limpa `R` após a transição dos passos múltiplos de quatro, antes de criar o snapshot; o `M` da página permanece. O mesmo teste confere resultados idênticos com observação desativada.
 
 Antes da entrega, acrescentar a este documento:
 
