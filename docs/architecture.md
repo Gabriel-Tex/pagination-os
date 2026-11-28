@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-15 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI com resumo e verbose. GUI continua planejada.
+> Estado: US-01 a US-16 implementadas. O núcleo processa acertos, faltas, evicções e métricas com as sete políticas; `pager.py` e `python3 -m paging_simulator` executam a CLI com resumo, verbose e validação de entradas. GUI continua planejada.
 
 ## 1. Escopo e fontes
 
@@ -88,7 +88,7 @@ Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silb
 
 O leitor aceita número de página decimal não negativo e acesso opcional `R`/`W`, sem distinguir maiúsculas de minúsculas. Aceita espaços ou tabs, linhas LF/CRLF, BOM UTF-8 no início do arquivo e acesso junto ao número (`7w`) ou separado (`7 W`). `#` inicia comentário de linha inteira ou ao fim de uma referência; linhas vazias são ignoradas. Essas variações têm interpretação única. Tokens restantes, acesso desconhecido, número negativo ou linha que não permita identificar uma única referência válida produzem erro claro com arquivo e linha. O trace inteiro é validado antes da simulação. Arquivo vazio é válido: o resumo tem zero referências, zero faltas e taxa `0.00%`.
 
-O modo `--verbose` imprime **uma linha por referência antes do resumo**, com passo, página, frames por índice (`.` para vazio) e `acerto` ou `falta`. Em falta com evicção, informa a vítima e se houve escrita em disco. O resumo mantém os nomes e métricas do enunciado e lista `frame_ids` e `page_ids` na mesma ordem; em `page_ids`, um frame vazio aparece como `.`, distinguindo-o da página `0`. Argumento obrigatório ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e arquivo inexistente ou malformado produzem mensagem de erro e código de saída diferente de zero, sem resumo parcial. Formatação e erros ficam na apresentação; não alteram a lógica.
+O modo `--verbose` imprime **uma linha por referência antes do resumo**, com passo, página, frames por índice (`.` para vazio) e `acerto` ou `falta`. Em falta com evicção, informa a vítima e se houve escrita em disco. O resumo mantém os nomes e métricas do enunciado e lista `frame_ids` e `page_ids` na mesma ordem; em `page_ids`, um frame vazio aparece como `.`, distinguindo-o da página `0`. Argumento obrigatório ausente, algoritmo inválido, `--frames` não inteiro ou menor que 1 e arquivo inexistente ou malformado produzem mensagem no stderr e código 2, sem saída parcial no stdout. `--help` descreve os argumentos. Formatação e erros ficam na apresentação; não alteram a lógica.
 
 ### GUI incluída no projeto
 

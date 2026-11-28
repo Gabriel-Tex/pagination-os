@@ -27,9 +27,26 @@ def _parser() -> argparse.ArgumentParser:
     """Define os argumentos exigidos pelo enunciado."""
 
     parser = argparse.ArgumentParser(description="Simula substituição de páginas em frames físicos.")
-    parser.add_argument("--algo", required=True, choices=[algorithm.value for algorithm in Algorithm])
-    parser.add_argument("--frames", required=True, type=_positive_frame_count, metavar="N")
-    parser.add_argument("--trace", required=True, type=Path, metavar="ARQUIVO")
+    parser.add_argument(
+        "--algo",
+        required=True,
+        choices=[algorithm.value for algorithm in Algorithm],
+        help="algoritmo de substituição de páginas",
+    )
+    parser.add_argument(
+        "--frames",
+        required=True,
+        type=_positive_frame_count,
+        metavar="N",
+        help="quantidade de frames físicos (inteiro >= 1)",
+    )
+    parser.add_argument(
+        "--trace",
+        required=True,
+        type=Path,
+        metavar="ARQUIVO",
+        help="caminho do arquivo de referências .trace",
+    )
     parser.add_argument("--verbose", action="store_true", help="mostra o estado após cada referência")
     return parser
 

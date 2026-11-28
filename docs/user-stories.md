@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-15 concluídas; US-16 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-16 concluídas; US-17 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -207,6 +207,8 @@ A CLI é a forma obrigatória de execução. Este épico pode começar após FIF
 **Critérios de aceite:** há exatamente uma linha por referência válida, na ordem do trace; cada linha mostra todos os frames de `0` a `N-1`, com `.` para vazio; falta com evicção informa a página removida e se houve escrita em disco; os dez primeiros passos do LRU oficial com 3 frames concordam com o exemplo do PDF; sem `--verbose`, não aparecem linhas de passo.
 
 ### US-16 — Rejeitar entradas inválidas sem execução enganosa
+
+**Estado:** concluída. Evidência: `tests/test_cli.py` verifica `--help`, código 2 e stdout vazio nas duas entradas para frames inválidos, algoritmo desconhecido, argumento ausente e arquivo inexistente; confere caminho e linha em trace malformado, ausência de verbose parcial e resumo zerado em trace vazio (`python3 -m unittest discover -s tests -v`).
 
 **Como** usuário da CLI, **quero** mensagens claras para argumentos ou traces inválidos, **para** corrigir a entrada sem interpretar uma saída parcial como resultado.
 

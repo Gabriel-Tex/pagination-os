@@ -189,5 +189,64 @@ class CliVerboseTests(unittest.TestCase):
         self.assertEqual(run_cli(*valid).returncode, 0)
 
 
+class CliValidationTests(unittest.TestCase):
+    def test_help_describes_all_arguments(self) -> None:
+        for module in (False, True):
+            with self.subTest(module=module):
+                result = run_cli("--help", module=module)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stderr, "")
+                self.assertIn("--algo", result.stdout)
+                self.assertIn("algoritmo de substituição", result.stdout)
+                self.assertIn("--frames N", result.stdout)
+                self.assertIn("inteiro >= 1", result.stdout)
+                self.assertIn("--trace ARQUIVO", result.stdout)
+                self.assertIn("arquivo de referências", result.stdout)
+                self.assertIn("--verbose", result.stdout)
+
+    def test_invalid_inputs_report_cause_and_exit_without_stdout(self) -> None:
+        cases = (
+            (("--algo", "fifo", "--frames", "0", "--trace", "examples/belady.trace"),
+             "--frames deve ser um inteiro maior ou igual a 1"),
+            (("--algo", "fifo", "--frames", "abc", "--trace", "examples/belady.trace"),
+             "--frames deve ser um inteiro maior ou igual a 1"),
+            (("--algo", "invalido", "--frames", "3", "--trace", "examples/belady.trace"),
+             "invalid choice: 'invalido'"),
+            (("--algo", "fifo", "--frames", "3"),
+             "the following arguments are required: --trace"),
+            (("--algo", "fifo", "--frames", "3", "--trace", "nao-existe.trace"),
+             "nao-existe.trace: não foi possível ler o trace"),
+        )
+        for arguments, message in cases:
+            for module in (False, True):
+                with self.subTest(arguments=arguments, module=module):
+                    result = run_cli(*arguments, "--verbose", module=module)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(message, result.stderr)
+
+    def test_malformed_trace_names_file_and_line_without_partial_execution(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "malformado.trace"
+            trace.write_text("7\n# comentário\n1 W extra\n", encoding="utf-8")
+            result = run_cli(
+                "--algo", "fifo", "--frames", "3", "--trace", str(trace), "--verbose"
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertIn(f"{trace}:3: referência inválida", result.stderr)
+
+    def test_empty_trace_is_valid_with_zero_metrics(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            trace = Path(directory) / "vazio.trace"
+            trace.write_text("# sem referências\n\n", encoding="utf-8")
+            result = run_cli("--algo", "mfu", "--frames", "4", "--trace", str(trace))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertIn("Referências: 0\nFaltas de página: 0\nTaxa de faltas: 0.00%", result.stdout)
+            self.assertIn("Evicções: 0\nEscritas em disco: 0", result.stdout)
+            self.assertIn("page_ids:   .  .  .  .", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
