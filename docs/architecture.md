@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-18 implementadas. O núcleo processa as sete políticas; a CLI oferece resumo, verbose e validação. `Player` avança, volta, reinicia e executa até o fim usando snapshots imutáveis. A janela continua planejada.
+> Estado: US-01 a US-19 implementadas. O núcleo processa as sete políticas; CLI e `Player` estão funcionais. `--gui` abre a janela de seleção e carrega uma execução validada no passo zero. Desenho dos frames, eventos, métricas e controles de navegação continuam planejados.
 
 ## 1. Escopo e fontes
 
@@ -93,15 +93,15 @@ O modo `--verbose` imprime **uma linha por referência antes do resumo**, com pa
 
 ### GUI incluída no projeto
 
-`python3 pager.py --gui` abre uma janela Qt Widgets. A janela oferece seleção de arquivo `.trace`, algoritmo e quantidade de frames; usa o mesmo leitor e a mesma validação da CLI. Exibe todos os frames, na ordem física, com página ou vazio, bits `R`/`M` e destaque do frame acessado ou substituído, da vítima e da página que entrou. Uma área rolável mantém os frames acessíveis quando `N` é grande. Mostra a referência e o resultado do passo, a vítima, a escrita em disco, o ponteiro Clock quando aplicável e as métricas acumuladas.
+`python3 pager.py --gui` já abre uma janela Qt Widgets. O formulário escolhe arquivo `.trace`, algoritmo e quantidade de frames; usa o mesmo leitor e o mesmo núcleo da CLI. Uma carga válida cria um `Player` novo no passo zero; erro de campo ou trace é mostrado sem substituir uma execução válida. A visualização dos frames, eventos e métricas será implementada nas histórias seguintes.
 
 Os controles serão **avançar**, **voltar**, **executar até o fim** e **reiniciar**. A posição zero mostra os frames vazios e métricas zeradas. Voltar e reiniciar só mudam a posição visível nos registros imutáveis já obtidos; avançar depois de voltar reutiliza o registro existente. Ao executar até o fim, a janela pode processar lotes pelo loop de eventos do Qt para continuar responsiva em traces grandes. A GUI não pede um trace fixo e suporta qualquer um dos sete algoritmos e qualquer `N >= 1`.
 
-PySide6 entra apenas na apresentação visual, em `requirements-gui.txt`, com versão definida ao implementar e verificar a GUI. A importação é tardia: uma instalação apenas com Python padrão executa normalmente a CLI.
+PySide6 6.12.0, testado na US-19 com Python 3.12.3, está em `requirements-gui.txt` como dependência opcional. A importação é tardia: uma instalação apenas com Python padrão executa normalmente a CLI.
 
 ## 6. Arquivos previstos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Também existem as duas entradas CLI, `paging_simulator/presentation/cli.py`, `paging_simulator/presentation/player.py`, o núcleo, o leitor, os três traces oficiais e os testes correspondentes, inclusive `tests/test_cli.py` e `tests/test_player.py`. GUI e dependência gráfica continuam planejadas.
+Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As duas entradas CLI, `paging_simulator/presentation/cli.py`, `paging_simulator/presentation/player.py`, `paging_simulator/presentation/gui.py`, o núcleo, o leitor, os três traces oficiais, `requirements-gui.txt` e os testes correspondentes já existem. O widget de frames e a apresentação dos passos continuam planejados.
 
 | Arquivo | Função |
 | --- | --- |
@@ -120,8 +120,8 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. Tamb�
 | `paging_simulator/trace.py` | Lê e valida `.trace` para CLI e GUI, preserva números de linha e relata erros de entrada. |
 | `paging_simulator/presentation/__init__.py` | Delimita as saídas textuais e gráficas. |
 | `paging_simulator/presentation/player.py` | Avanço, volta, reinício e execução até o fim sobre um cache incremental de `StepRecord`; expõe estado imutável, sem importar Qt nem implementar políticas. |
-| `paging_simulator/presentation/cli.py` | Processa argumentos, executa a simulação e formata verbose/resumo. A ativação da GUI ainda será adicionada. |
-| `paging_simulator/presentation/gui.py` | Constrói a janela, recebe comandos de navegação, seleciona trace/algoritmo/frames e apresenta estado e métricas. |
+| `paging_simulator/presentation/cli.py` | Processa argumentos, executa a simulação, formata verbose/resumo e ativa a GUI com import tardio de Qt. |
+| `paging_simulator/presentation/gui.py` | Constrói a janela e seleciona trace, algoritmo e frames para criar um `Player`. Desenho e navegação ainda serão acrescentados. |
 | `paging_simulator/presentation/frame_view.py` | Widget de frames e destaques por passo; recebe somente snapshots e eventos para desenhar. |
 | `requirements-gui.txt` | Dependência opcional e versão verificada de PySide6; o núcleo e a CLI usam apenas biblioteca padrão. |
 | `examples/silberschatz2001.trace` | Cadeia oficial de 20 referências, reproduzida do enunciado. |

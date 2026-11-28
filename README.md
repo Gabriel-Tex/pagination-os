@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-18 concluídas: o núcleo com sete políticas, a CLI e a navegação do `Player` estão implementados. A janela visual ainda será implementada. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-19 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a janela de seleção de execução estão implementados. A visualização dos frames e os controles completos continuam nas próximas histórias. A arquitetura e o backlog estão em `docs/`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
@@ -59,6 +59,18 @@ print(player.run_to_end().page_faults)
 print(player.restart().position)
 ```
 
+## Interface visual opcional
+
+Instale a dependência testada e abra a janela:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-gui.txt
+.venv/bin/python pager.py --gui
+```
+
+Na janela, selecione um `.trace`, escolha uma das sete políticas, informe um inteiro de frames maior ou igual a 1 e clique em **Carregar simulação**. O formulário usa o mesmo leitor e núcleo da CLI; erros de entrada aparecem na janela sem substituir a execução anterior. A visualização dos frames será acrescentada na US-20.
+
 ## Verificação atual
 
 Requer Python 3.10 ou superior. Os testes disponíveis usam somente a biblioteca padrão:
@@ -67,4 +79,4 @@ Requer Python 3.10 ou superior. Os testes disponíveis usam somente a biblioteca
 python3 -m unittest discover -s tests -v
 ```
 
-As instruções da GUI serão acrescentadas quando esse modo existir.
+Os testes de GUI são executados quando PySide6 está instalado; os testes do núcleo e da CLI continuam disponíveis sem essa dependência.

@@ -29,25 +29,23 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Simula substituição de páginas em frames físicos.")
     parser.add_argument(
         "--algo",
-        required=True,
         choices=[algorithm.value for algorithm in Algorithm],
         help="algoritmo de substituição de páginas",
     )
     parser.add_argument(
         "--frames",
-        required=True,
         type=_positive_frame_count,
         metavar="N",
         help="quantidade de frames físicos (inteiro >= 1)",
     )
     parser.add_argument(
         "--trace",
-        required=True,
         type=Path,
         metavar="ARQUIVO",
         help="caminho do arquivo de referências .trace",
     )
     parser.add_argument("--verbose", action="store_true", help="mostra o estado após cada referência")
+    parser.add_argument("--gui", action="store_true", help="abre a interface visual")
     return parser
 
 
@@ -100,6 +98,21 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.gui:
+        if args.algo is not None or args.frames is not None or args.trace is not None or args.verbose:
+            parser.error("--gui deve ser usado sem os argumentos da execução textual")
+        try:
+            # Qt só é importado neste ramo; a CLI permanece disponível sem GUI.
+            from paging_simulator.presentation.gui import run_gui
+        except ModuleNotFoundError as exc:
+            if exc.name and exc.name.startswith("PySide6"):
+                parser.error("a interface visual requer PySide6; instale com pip install -r requirements-gui.txt")
+            raise
+        return run_gui()
+
+    missing = [name for name in ("--algo", "--frames", "--trace") if getattr(args, name[2:]) is None]
+    if missing:
+        parser.error("the following arguments are required: " + ", ".join(missing))
     try:
         # O leitor valida o arquivo inteiro antes do primeiro passo. Assim,
         # erros de entrada nunca deixam uma execução parcial na saída.

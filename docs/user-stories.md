@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-18 concluídas; US-19 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-19 concluídas; US-20 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -251,6 +251,8 @@ Este épico depende dos registros do núcleo, mas não da CLI nem de Qt. Ele pre
 A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser desenvolvidos separadamente, mas a integração final exige US-17 e US-18.
 
 ### US-19 — Abrir a GUI e escolher a execução
+
+**Estado:** concluída. Evidência: `tests/test_gui.py` com PySide6 6.12.0 verifica sete políticas, trace externo, frames 1 e 12, nova execução no passo zero e erro sem substituição da execução anterior. `python3 pager.py --gui` foi aberto e inspecionado em modo offscreen; os testes sem Qt permanecem executáveis.
 
 **Como** usuário, **quero** selecionar trace, algoritmo e frames em uma janela, **para** visualizar qualquer cenário válido sem editar código.
 
