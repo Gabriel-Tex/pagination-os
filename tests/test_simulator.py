@@ -423,6 +423,46 @@ class SimulatorCoreTests(unittest.TestCase):
                     (summary.page_faults, summary.evictions, summary.disk_writes), metrics
                 )
 
+    def test_write_hit_and_dirty_final_page_with_one_or_free_frames(self) -> None:
+        """W em acerto suja a página; só uma evicção dessa página escreve."""
+
+        refs = (
+            reference(0, 1),
+            reference(0, 2, AccessType.WRITE),
+            reference(1, 3),
+            reference(1, 4, AccessType.WRITE),
+            reference(1, 5),
+        )
+        for algorithm in Algorithm:
+            for frame_count in (1, 3):
+                with self.subTest(algorithm=algorithm, frames=frame_count):
+                    simulator = Simulator(refs, frame_count, algorithm)
+                    steps = [simulator.advance() for _ in refs]
+                    self.assertTrue(steps[1].hit)
+                    self.assertEqual(steps[1].frame_id, 0)
+                    self.assertEqual(steps[1].frames[0].page_id, 0)
+                    self.assertTrue(steps[1].frames[0].modified)
+                    self.assertEqual(steps[1].disk_writes, 0)
+
+                    if frame_count == 1:
+                        self.assertEqual((steps[2].evicted_page_id, steps[2].disk_write), (0, True))
+                        self.assertEqual(steps[2].frame_id, 0)
+                    else:
+                        self.assertIsNone(steps[2].evicted_page_id)
+                        self.assertFalse(steps[2].disk_write)
+                        self.assertEqual(steps[2].frame_id, 1)
+                        self.assertIsNone(steps[2].frames[2].page_id)
+
+                    self.assertTrue(steps[3].hit)
+                    self.assertTrue(steps[4].hit)
+                    self.assertTrue(steps[4].frames[steps[4].frame_id].modified)
+                    summary = simulator.summary()
+                    self.assertEqual(
+                        (summary.page_faults, summary.evictions, summary.disk_writes),
+                        (2, 1, 1) if frame_count == 1 else (2, 0, 0),
+                    )
+                    self.assertTrue(summary.final_frames[steps[4].frame_id].modified)
+
     def test_all_policies_preserve_state_invariants_after_each_reference(self) -> None:
         trace = Path(__file__).resolve().parents[1] / "examples" / "escritas.trace"
         refs = read_trace(trace)
@@ -430,6 +470,8 @@ class SimulatorCoreTests(unittest.TestCase):
             for frame_count in (1, 3, 4):
                 with self.subTest(algorithm=algorithm, frames=frame_count):
                     simulator = Simulator(refs, frame_count, algorithm)
+                    before = simulator.frame_states()
+                    previous_faults = previous_evictions = previous_writes = 0
                     while simulator.has_next:
                         record = simulator.advance()
                         residents = {
@@ -441,6 +483,27 @@ class SimulatorCoreTests(unittest.TestCase):
                         self.assertEqual(residents, simulator._page_to_frame)
                         self.assertEqual(record.evictions, max(0, record.page_faults - frame_count))
                         self.assertLessEqual(record.disk_writes, record.evictions)
+                        self.assertEqual(record.page_faults - previous_faults, int(not record.hit))
+                        self.assertEqual(
+                            record.evictions - previous_evictions,
+                            int(record.evicted_page_id is not None),
+                        )
+                        self.assertEqual(record.disk_writes - previous_writes, int(record.disk_write))
+                        self.assertEqual(
+                            record.loaded_page_id,
+                            None if record.hit else record.reference.page_id,
+                        )
+                        if record.hit:
+                            self.assertEqual(before[record.frame_id].page_id, record.reference.page_id)
+                            self.assertEqual(record.evicted_page_id, None)
+                        elif record.evicted_page_id is None:
+                            free_frames = [f.frame_id for f in before if f.page_id is None]
+                            self.assertEqual(record.frame_id, min(free_frames))
+                        else:
+                            self.assertTrue(all(f.page_id is not None for f in before))
+                            victim = before[record.frame_id]
+                            self.assertEqual(record.evicted_page_id, victim.page_id)
+                            self.assertEqual(record.disk_write, victim.modified)
                         for frame in record.frames:
                             if frame.page_id is None:
                                 self.assertIsNone(frame.loaded_at)
@@ -449,6 +512,10 @@ class SimulatorCoreTests(unittest.TestCase):
                                 self.assertLessEqual(frame.loaded_at, record.step)
                                 self.assertLessEqual(frame.last_access_at, record.step)
                                 self.assertGreaterEqual(frame.access_count, 1)
+                        before = record.frames
+                        previous_faults = record.page_faults
+                        previous_evictions = record.evictions
+                        previous_writes = record.disk_writes
 
 
 if __name__ == "__main__":

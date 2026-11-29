@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-24 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os 28 casos dos traces de leitura foram reproduzidos pela CLI; a conferência completa de escritas, o experimento de localidade e a revisão de entrega continuam planejados.
+> Estado: US-01 a US-25 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os traces oficiais de leitura e escrita foram reproduzidos pela CLI; o experimento de localidade e a revisão de entrega continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -108,9 +108,9 @@ Os números abaixo são valores de referência fornecidos pelo professor; `não 
 
 Com `escritas.trace` e 3 frames, o enunciado informa os trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`.
 
-Resultado medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). Os resultados das demais políticas aparecem nas entradas das respectivas histórias ou permanecem para US-25.
+Resultado medido na US-05: FIFO em `examples/escritas.trace` com 3 frames produziu **6 faltas, 3 evicções e 3 escritas** (`tests/test_simulator.py`). A medição completa das sete políticas está na seção US-25 abaixo.
 
-Na US-06, FIFO produziu **15/10 faltas** em `silberschatz2001.trace` e **9/10 faltas** em `belady.trace`, para 3/4 frames, respectivamente (`tests/test_simulator.py`). O aumento de 9 para 10 no segundo trace reproduz a anomalia de Belady para FIFO. A comparação dos sete algoritmos permanece para US-24.
+Na US-06, FIFO produziu **15/10 faltas** em `silberschatz2001.trace` e **9/10 faltas** em `belady.trace`, para 3/4 frames, respectivamente (`tests/test_simulator.py`). O aumento de 9 para 10 no segundo trace reproduz a anomalia de Belady para FIFO. A comparação das sete políticas está na seção US-24 abaixo.
 
 Na US-07, LRU produziu **12/8 faltas** em `silberschatz2001.trace` e **10/8 faltas** em `belady.trace`, para 3/4 frames. Os dez primeiros estados do trace Silberschatz com 3 frames coincidem com o exemplo verbose do enunciado. Em `escritas.trace` com 3 frames, mediu **9 faltas, 6 evicções e 3 escritas** (`tests/test_simulator.py`).
 
@@ -150,7 +150,30 @@ Os valores fornecidos no PDF para Silberschatz (sete políticas) e Belady (FIFO,
 
 No trace Belady, **FIFO, Clock e MFU** aumentaram de 9 para 10 faltas ao passar de 3 para 4 frames. Nas três políticas, os passos com falta foram `1, 2, 3, 4, 5, 6, 7, 10, 11` com 3 frames e `1, 2, 3, 4, 7, 8, 9, 10, 11, 12` com 4. As referências 5 e 6 passam a ser acertos, mas 8, 9 e 12 passam a ser faltas: o saldo é uma falta adicional. No passo 4 há falta nas duas configurações; com 4 frames ela usa espaço livre, enquanto com 3 ocorre evicção. FIFO decide pela idade de carga, Clock pela varredura circular dos bits `R` e MFU pela maior contagem desde a carga; nesse trace, suas decisões diferentes levam ao mesmo conjunto de passos com falta. LRU, Ótimo, NRU e LFU reduziram as faltas com 4 frames. Isso mostra que aumentar a memória pode mudar a sequência de vítimas e elevar as faltas nessas políticas; não significa que todo trace produzirá o mesmo efeito. `tests/test_simulator.py` protege a matriz e os passos que explicam o aumento.
 
-Em `escritas.trace`, com 3 frames, o núcleo mediu os seguintes trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Ótimo `6/3/3`, Clock `8/5/3`, NRU `9/6/2`, LFU `8/5/2` e MFU `6/3/3`. O PDF fornece os trios de FIFO, LRU, Clock e NRU; os outros três são medições deste código. Para reproduzir, use o comando acima trocando a lista de arquivos por `('escritas.trace',)`, a lista de frames por `(3,)` e a última expressão por `(simulator.summary().page_faults, simulator.summary().evictions, simulator.summary().disk_writes)`.
+### US-25 — escritas em disco e casos de borda
+
+Os sete algoritmos foram executados pela CLI com `examples/escritas.trace` e 3 frames. Cada célula numérica abaixo veio do resumo do programa; o PDF informa valores esperados apenas para as quatro linhas marcadas como “sim”.
+
+| Algoritmo | Faltas | Evicções | Escritas em disco | Valor no PDF |
+| --- | ---: | ---: | ---: | :---: |
+| FIFO | 6 | 3 | 3 | sim |
+| LRU | 9 | 6 | 3 | sim |
+| Ótimo | 6 | 3 | 3 | não |
+| Clock | 8 | 5 | 3 | sim |
+| NRU | 9 | 6 | 2 | sim |
+| LFU | 8 | 5 | 2 | não |
+| MFU | 6 | 3 | 3 | não |
+
+Comando de reprodução, a partir da raiz do repositório:
+
+```bash
+for algo in fifo lru opt clock nru lfu mfu; do
+    echo "$algo"
+    python3 pager.py --algo "$algo" --frames 3 --trace examples/escritas.trace
+done
+```
+
+Os testes de `tests/test_simulator.py` verificam que um acerto `W` marca `M` sem mudar a residência nem somar escrita, que a evicção de uma página com `M = 1` soma exatamente uma escrita e que a página suja ainda residente ao fim não soma. O mesmo cenário é executado nas sete políticas com `N = 1` e com espaço livre, incluindo a página 0. Na execução do trace oficial com 1, 3 e 4 frames, cada passo confere a menor posição livre, a reutilização do frame da vítima, a concordância entre mapa e frames e as variações de faltas, evicções e escritas. Testes específicos de políticas verificam o desempate por carga antiga, o ponteiro e a varredura Clock, o reset de `R` após cada quarta referência no NRU e o descarte da contagem LFU/MFU após evicção.
 
 Ainda falta para a entrega o experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
 

@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-24 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os 28 casos de Silberschatz e Belady foram reproduzidos pela CLI; a conferência completa de escritas, o experimento de localidade e a revisão de entrega seguem no backlog.
+> Estado: US-01 a US-25 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais de leitura e escrita foram reproduzidos pela CLI; o experimento de localidade e a revisão de entrega seguem no backlog.
 
 ## 1. Escopo e fontes
 
@@ -152,7 +152,7 @@ Os testes usam `unittest` da biblioteca padrão. O primeiro contrato reproduz as
 | Belady / 3 | 9 | 10 | 7 | — | — | — | — |
 | Belady / 4 | 10 | 8 | 6 | — | — | — | — |
 
-Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Os testes cobrem frames livres, desempates, sequências de `W`, limpeza de `R`, arquivo vazio e invariantes por passo. A navegação visual e a equivalência final entre GUI e CLI foram conferidas em US-22 e US-23.
+Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. A US-25 reproduziu os sete trios pela CLI e reforçou os testes de frames livres, desempates, sequências de `W`, limpeza de `R`, ponteiro Clock, página zero, `N = 1`, página suja final e invariantes por passo. A navegação visual e a equivalência final entre GUI e CLI foram conferidas em US-22 e US-23.
 
 A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames foi reproduzida também pela CLI na US-24 e registrada no documento de decisões. Um teste protege os passos de falta responsáveis pelo aumento no trace Belady. A CLI foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis. A GUI foi verificada com os três traces de exemplo, trace externo, `N = 1` e rolagem com 40 frames.
 

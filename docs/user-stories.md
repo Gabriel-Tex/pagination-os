@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-24 concluídas; US-25 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-25 concluídas; US-26 e US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -327,6 +327,8 @@ Este épico fecha a rastreabilidade com o enunciado. Resultados experimentais s�
 **Critérios de aceite:** Silberschatz apresenta, para 3/4 frames, FIFO `15/10`, LRU `12/8`, Ótimo `9/8`, Clock `14/9`, NRU `10/9`, LFU `13/9` e MFU `15/12`; Belady apresenta FIFO `9/10`, LRU `10/8` e Ótimo `7/6`; os valores de Clock, NRU, LFU e MFU em Belady são medidos e documentados, sem tratá-los como números fornecidos pelo professor; a análise identifica exatamente quais políticas aumentam faltas de 3 para 4 frames e justifica com suas regras; testes automatizados protegem os valores oficiais.
 
 ### US-25 — Conferir escritas e regras de borda
+
+**Estado:** concluída. Evidência: sete execuções de `python3 pager.py` com `examples/escritas.trace` e 3 frames, com métricas em `docs/implementation-decisions.md`; `tests/test_simulator.py` e `tests/test_policies.py` cobrem escrita em acerto, página suja final, frame livre, `N = 1`, página 0, desempates, Clock, NRU e invariantes por passo (`python3 -m unittest discover -s tests -v`).
 
 **Como** professor, **quero** evidência de que `R`, `M`, evicções e escritas são contabilizados corretamente, **para** confiar nas métricas além das cadeias só de leitura.
 
