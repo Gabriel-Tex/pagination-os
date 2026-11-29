@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-27 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a suíte completa e a GUI foram conferidas na revisão de entrega.
+> Estado: US-01 a US-28 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a suíte completa e a GUI foram conferidas na revisão de entrega.
 
 ## 1. Escopo e fontes
 
@@ -93,7 +93,7 @@ O modo `--verbose` imprime **uma linha por referência antes do resumo**, com pa
 
 ### GUI incluída no projeto
 
-`python3 pager.py --gui` abre uma janela Qt Widgets. O formulário escolhe arquivo `.trace`, algoritmo e quantidade de frames; usa o mesmo leitor e o mesmo núcleo da CLI. Uma carga válida cria um `Player` novo no passo zero; erro de campo ou trace é mostrado sem substituir uma execução válida. `FrameView` recebe apenas `PlayerState` e mostra todos os frames, em ordem física, numa área rolável. Cada cartão apresenta página ou vazio, bits `R`/`M`, carga, último acesso, contagem e evento local (acesso, entrada ou substituição com vítima). O painel da janela usa o mesmo `PlayerState` para exibir referência, acerto/falta, entrada/vítima, escrita, ponteiro Clock e métricas acumuladas. Os controles já permitem avançar, voltar, reiniciar e executar até o fim.
+`python3 pager.py --gui` abre uma janela Qt Widgets. O formulário escolhe arquivo `.trace`, algoritmo e quantidade de frames; usa o mesmo leitor e o mesmo núcleo da CLI. Uma carga válida cria um `Player` novo no passo zero; erro de campo ou trace é mostrado sem substituir uma execução válida. A interface usa a paleta escura, cartões e botões do segundo trabalho. Progresso, métricas, memória física e explicação do evento ocupam áreas distintas. `MemoryStrip` recebe o `PlayerState` e mostra todos os frames de uma vez; `FrameView` usa o mesmo snapshot para os cartões detalhados em ordem física, numa área rolável. Cada cartão apresenta página ou vazio, bits `R`/`M`, carga, último acesso, contagem e evento local. O painel do evento mostra referência, acerto/falta, entrada/vítima, escrita, ponteiro Clock, limpeza de R e uma explicação curta da política. Em largura estreita, os painéis ficam empilhados e os controles permanecem fixos no rodapé.
 
 **Avançar**, **Voltar** e **Reiniciar** usam os métodos correspondentes de `Player`. A posição zero mostra frames vazios e métricas zeradas; voltar e reiniciar mudam só o cursor visível, e avançar depois de voltar reutiliza o registro existente. **Executar até o fim** usa um `QTimer` para avançar em lotes, devolvendo o controle ao loop de eventos entre eles; o mesmo botão vira **Parar** durante a execução. Botões indisponíveis nos limites ficam desabilitados. A GUI aceita qualquer trace válido, as sete políticas e `N >= 1`.
 

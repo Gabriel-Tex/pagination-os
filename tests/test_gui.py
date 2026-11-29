@@ -173,6 +173,34 @@ class GuiConfigurationTests(unittest.TestCase):
             self.assertTrue(self.window.load_button.isVisible())
             self.assertTrue(self.window.advance_button.isVisible())
 
+    def test_compact_map_and_narrow_layout_follow_visible_step(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        self.window.trace_edit.setText(str(root / "examples" / "escritas.trace"))
+        self.window.load_button.click()
+        self.window.show()
+        self.app.processEvents()
+        self.window.advance_button.click()
+        self.assertEqual(self.window.memory_strip.state, self.window.player.state)
+        self.assertIn("Frame 0: página 1", self.window.memory_strip.toolTip())
+        self.assertIn("ATUAL 1: 1W", self.window.sequence_label.text())
+        self.assertIn("PRÓXIMA 2: 2R", self.window.sequence_label.text())
+        self.assertEqual(self.window.metric_values["faults"].text(), "1")
+        self.window.algorithm_combo.setCurrentIndex(1)
+        self.assertIn("Campos alterados", self.window.loaded_config_label.text())
+        self.assertIn("FIFO remove", self.window.explanation_label.text())
+        self.window.advance_button.click()
+        self.assertIn("FIFO remove", self.window.explanation_label.text())
+
+        # A redução ocorre depois de a janela ter sido exibida em largura ampla.
+        self.window.resize(390, 600)
+        self.app.processEvents()
+        self.assertLessEqual(
+            self.window.page_content.width(), self.window.page_scroll.viewport().width()
+        )
+        self.assertTrue(self.window.load_button.isVisible())
+        self.assertTrue(self.window.advance_button.isVisible())
+        self.assertGreaterEqual(self.window.advance_button.height(), 30)
+
     def test_changing_frame_count_clears_previous_visible_cards(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             trace = Path(directory) / "one.trace"

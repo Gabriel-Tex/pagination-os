@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-27 concluídas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-28 concluídas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -309,6 +309,18 @@ A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser dese
 **Passos:** (1) Fixar em `requirements-gui.txt` a versão de PySide6 testada. (2) Criar testes focais dos controles e estados. (3) Conferir manualmente traces de leitura/escrita, sete políticas, `N = 1` e `N` maior que a largura da janela.
 
 **Critérios de aceite:** cada política termina na GUI com o mesmo estado e métricas da CLI; um trace externo ao repositório funciona; bits e escrita aparecem corretamente com `W`; rolagem permite acessar todos os frames; a dependência gráfica é opcional para os testes do núcleo/CLI; a versão testada e o comando de instalação ficam documentados.
+
+### US-28 — Melhorar a leitura e o uso da simulação visual
+
+**Estado:** concluída. Evidência: `tests/test_gui.py` confere faixa compacta, contexto da sequência, métricas e layout após estreitar uma janela já aberta; os testes anteriores ainda verificam navegação, rolagem, trace externo, escrita e equivalência com a CLI nas sete políticas. A suíte completa passou com 94 testes em PySide6 6.12.0. Capturas offscreen em 1180 × 780 e 390 × 600 foram inspecionadas no passo de evicção suja.
+
+**Como** estudante, **quero** uma interface escura e clara na hierarquia das informações, **para** identificar rapidamente a referência, o resultado e a mudança nos frames.
+
+**Pré-requisitos:** US-19 a US-23.
+
+**Passos:** (1) Aplicar a linguagem visual do segundo trabalho sem copiar sua organização de alocação contígua. (2) Separar configuração, progresso, métricas, memória e explicação do evento. (3) Mostrar todos os frames em uma faixa compacta e seus detalhes em cartões roláveis. (4) Adaptar a janela estreita e manter os controles acessíveis.
+
+**Critérios de aceite:** a faixa e os cartões representam o mesmo `PlayerState`; acerto, carga e substituição têm destaques distintos; entrada, vítima e escrita em disco são legíveis no evento; a sequência próxima orienta o avanço; o layout não corta campos ou comandos em largura estreita; a CLI e as políticas permanecem equivalentes.
 
 ## E7 — Verificação experimental e entrega
 
