@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-26 concluídas; US-27 ainda está planejada. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-27 concluídas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -351,6 +351,8 @@ Este épico fecha a rastreabilidade com o enunciado. Resultados experimentais s�
 **Critérios de aceite:** os dois traces e seus comandos ficam disponíveis para reprodução; a comparação controla número de referências, conjunto de páginas, frequência de cada página e número de frames, variando a ordem dos acessos; os resultados medidos dos sete algoritmos aparecem em `docs/implementation-decisions.md`; a análise demonstra o efeito da localidade em pelo menos uma política e explica resultados que não seguirem a mesma tendência, sem atribuir causalidade apenas ao número de frames.
 
 ### US-27 — Entregar código comentado e documentação executável
+
+**Estado:** concluída. Evidência: README, arquitetura, decisões, backlog e `AGENTS.md` revisados; APIs públicas auditadas quanto a docstrings; CLI e testes executados em clone independente sem instalação do pacote ou `PYTHONPATH`; suíte completa com Python 3.12.3 e PySide6 6.12.0 passou com 93 testes; GUI inspecionada em modo offscreen nos estados inicial, intermediário com escrita e final, além de volta e reinício; `.gitignore` e ausência de alterações em `context/` conferidos.
 
 **Como** professor ou colega, **quero** executar e entender o projeto a partir do repositório, **para** avaliar as decisões e reproduzir os experimentos.
 

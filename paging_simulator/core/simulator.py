@@ -168,6 +168,8 @@ class Simulator:
                 assert victim is not None  # A seleção ocorre só com memória cheia.
                 evicted_page_id = victim.page_id
                 disk_write = victim.modified
+                # O mapa perde a vítima antes de apontar a nova página para o
+                # mesmo frame; os dois índices seguem uma única transição.
                 del self._page_to_frame[victim.page_id]
                 self._evictions += 1
                 if disk_write:

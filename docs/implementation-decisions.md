@@ -1,12 +1,12 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-26 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a revisão de entrega continua planejada.
+> Estado: US-01 a US-27 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a suíte completa e a GUI foram conferidas na revisão de entrega.
 
 ## 1. Contrato e finalidade do documento
 
 O enunciado em `context/description/descfinal2.pdf` exige código comentado e um documento que explique classes, estruturas de dados e padrões usados. Este é esse documento. `docs/architecture.md` mostra os arquivos e as fronteiras entre módulos; aqui ficam as razões das escolhas e os resultados experimentais já medidos.
 
-O professor sugere uma estrutura por “bloco” com identificador e tamanho. Essa sugestão se aplica naturalmente à alocação contígua. Neste trabalho, a unidade simulada é a **página residente em um frame**, não um bloco variável. O identificador físico é o **índice do frame**; o identificador lógico é o **número da página**. Todas as páginas têm tamanho uniforme e o enunciado não fornece tamanho em bytes, por isso nenhum campo `size` participará das decisões de substituição. A estrutura equivalente para controle guarda página, frame e metadados de residência, uso e modificação.
+O professor sugere uma estrutura por “bloco” com identificador e tamanho. Essa sugestão se aplica naturalmente à alocação contígua. Neste trabalho, a unidade simulada é a **página residente em um frame**, não um bloco variável. O identificador físico é o **índice do frame**; o identificador lógico é o **número da página**. Todas as páginas têm tamanho uniforme e o enunciado não fornece tamanho em bytes, por isso nenhum campo `size` participa das decisões de substituição. A estrutura equivalente para controle guarda página, frame e metadados de residência, uso e modificação.
 
 ## 2. Organização escolhida
 
@@ -39,7 +39,7 @@ A separação mantém o núcleo isolado da apresentação. O leitor de trace é 
 | `PlayerState` | Posição, total, frames, registro, métricas e ponteiro | Snapshot imutável da posição exibida, inclusive a origem com frames vazios. |
 | Janela Qt e widget de frames | Controles, rótulos e representação visual dos `FrameState` | Exibir a execução e receber ações do usuário; não selecionar vítimas. |
 
-`_ResidentPage` é um nome interno proposto, não uma nova entidade do sistema operacional. `FrameState` é a **estrutura de controle por frame** correspondente à sugestão do professor de registrar informações por bloco: contém o ID físico (`frame_id`), o ID lógico (`page_id`) e metadados de residência. Os campos referentes à residência ficam ausentes quando o frame está vazio. O tamanho da página não aparece como campo porque é uniforme, não foi fornecido em bytes e não afeta nenhuma política ou métrica pedida. O frame é identificado pelo índice de `0` a `N-1`.
+`_ResidentPage` é um tipo interno, não uma nova entidade do sistema operacional. `FrameState` é a **estrutura de controle por frame** correspondente à sugestão do professor de registrar informações por bloco: contém o ID físico (`frame_id`), o ID lógico (`page_id`) e metadados de residência. Os campos referentes à residência ficam ausentes quando o frame está vazio. O tamanho da página não aparece como campo porque é uniforme, não foi fornecido em bytes e não afeta nenhuma política ou métrica pedida. O frame é identificado pelo índice de `0` a `N-1`.
 
 ## 4. Estruturas de dados e transição
 
@@ -60,7 +60,7 @@ Fluxo de uma referência:
 
 Invariantes a verificar: exatamente `N` frames; uma página em no máximo um frame; mapa e lista coerentes; `evicções = max(0, faltas - N)`; `escritas <= evicções`. Páginas modificadas ainda residentes no fim não geram escrita. A escolha do menor frame livre é independente da política: as políticas só atuam quando a memória está cheia.
 
-Os testes verificam essas invariantes após as transições relevantes. Um modo de diagnóstico pode fazê-lo a cada passo. A execução normal mantém as invariantes por atualizações locais, sem varredura completa `O(N)` adicional a cada referência. Os snapshots completos exigidos pelo verbose/GUI são separados dessa verificação; a CLI sem verbose dispensa sua criação.
+Os testes verificam essas invariantes após cada passo dos cenários de borda e do trace de escritas nas sete políticas. A execução normal mantém as invariantes por atualizações locais, sem varredura completa `O(N)` adicional a cada referência. Os snapshots completos exigidos pelo verbose/GUI são separados dessa verificação; a CLI sem verbose dispensa sua criação.
 
 ## 5. Decisões por algoritmo
 
@@ -74,7 +74,7 @@ Os testes verificam essas invariantes após as transições relevantes. Um modo 
 | LFU | Menor `access_count` desde a carga; empate pela carga mais antiga. |
 | MFU | Maior `access_count` desde a carga; empate pela carga mais antiga. |
 
-O desempate por carga antiga segue a regra geral do enunciado. No Clock, a ordem circular do ponteiro define a vítima; aplicar um desempate global mudaria o algoritmo especificado. O bit `M` será mantido para todos os algoritmos, pois a contagem de escritas em disco é uma métrica comum. `R` e contadores também podem ser atualizados uniformemente; cada política consulta apenas os metadados de que precisa.
+O desempate por carga antiga segue a regra geral do enunciado. No Clock, a ordem circular do ponteiro define a vítima; aplicar um desempate global mudaria o algoritmo especificado. O bit `M` é mantido para todos os algoritmos, pois a contagem de escritas em disco é uma métrica comum. `R` e contadores são atualizados uniformemente; cada política consulta apenas os metadados de que precisa.
 
 ## 6. Entrada, apresentação e navegação
 
@@ -201,5 +201,11 @@ done
 | MFU | 4 | 16.67% | 24 | 100.00% |
 
 No agrupado, cada página é carregada uma vez e acessada repetidamente antes de passar à próxima; as quatro faltas correspondem ao primeiro acesso a cada página. No intercalado, o ciclo de quatro páginas excede os três frames. FIFO e LRU removem páginas antes de seu próximo acesso; Clock percorre as páginas referenciadas e faz o mesmo neste padrão. O NRU limpa `R` após cada ciclo de quatro referências; LFU e MFU voltam a decidir entre residentes com contagem 1, com desempate pela carga antiga. Por isso essas seis políticas faltam em todas as referências intercaladas. O Ótimo usa o futuro completo para manter páginas que serão usadas mais cedo e reduz as faltas para 10, embora também fique acima das quatro faltas do agrupado. A diferença medida decorre da ordem sob a mesma capacidade e as mesmas frequências; não foi causada por mudança no número de frames.
+
+### US-27 — revisão da entrega
+
+Com Python 3.12.3, a execução `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace` funcionou sem instalar o pacote ou definir `PYTHONPATH`; a entrada por `python3 -m paging_simulator` também é coberta pelos testes. Em um clone local independente, sem `PYTHONPATH`, a CLI produziu 12 faltas no exemplo LRU e a suíte passou. A suíte `python3 -m unittest discover -s tests -v` passou sem Qt, pulando apenas os testes gráficos. Em um ambiente virtual temporário com PySide6 6.12.0, `QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -v` passou com **93 testes, sem pulos**.
+
+A janela foi aberta em modo offscreen com `escritas.trace`, NRU e 3 frames. Foram inspecionadas capturas do passo inicial, do passo 7 com saída de página modificada e do fim; o painel final mostrou 9 faltas, 6 evicções e 2 escritas, iguais ao resumo da CLI. Os controles Voltar e Reiniciar restauraram os passos 9 e 0 após a execução completa. A inspeção das APIs públicas não encontrou classes ou funções sem docstring. Os comentários do núcleo e do `Player` explicam as invariantes locais, o futuro do Ótimo, a varredura Clock, o reset NRU e a reutilização de snapshots. O `.gitignore` mantém traces, código, documentação e PDFs de contexto rastreáveis, excluindo caches, ambientes virtuais, builds, logs e configurações pessoais.
 
 Ao alterar uma decisão, atualizar a descrição e a razão aqui, além de manter `docs/architecture.md` alinhado ao código existente.

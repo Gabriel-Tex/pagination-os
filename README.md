@@ -4,9 +4,18 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-26 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. A GUI foi verificada com traces de leitura e escrita, sete políticas, um frame e 40 frames. Os resultados de Silberschatz e Belady foram reproduzidos para as sete políticas com 3 e 4 frames; o trace de escritas foi reproduzido com 3 frames. O experimento de localidade usa dois traces com as mesmas 24 referências em ordem diferente e 3 frames. As tabelas medidas e análises estão em `docs/implementation-decisions.md`. A revisão de entrega continua no backlog.
+US-01 a US-27 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. Os resultados de Silberschatz e Belady foram reproduzidos para as sete políticas com 3 e 4 frames; o trace de escritas foi reproduzido com 3 frames. O experimento de localidade usa dois traces de 24 referências com as mesmas páginas e frequências, em ordem diferente, e 3 frames. As tabelas medidas e análises estão em `docs/implementation-decisions.md`.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
+
+Exemplo de conteúdo de um arquivo `.trace`:
+
+```text
+# uma referência por linha
+0
+1 W
+0r  # leitura da página zero
+```
 
 Os exemplos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` reproduzem as três cadeias do enunciado. `examples/localidade-alta.trace` e `examples/localidade-baixa.trace` controlam a comparação de localidade. O leitor também pode ser conferido diretamente:
 
@@ -46,7 +55,7 @@ Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames
 
 ## Navegação programática
 
-O `Player` usa o mesmo núcleo e ainda não abre uma janela. `advance()` mostra a próxima referência; `back()` volta um passo; `restart()` mostra a posição zero; `run_to_end()` conclui a execução. Cada método devolve um `PlayerState` imutável com frames, evento e métricas da posição visível. Voltar e reiniciar preservam os registros já calculados:
+O `Player` é o controlador sem Qt usado pela GUI e compartilha o mesmo núcleo da CLI. `advance()` mostra a próxima referência; `back()` volta um passo; `restart()` mostra a posição zero; `run_to_end()` conclui a execução. Cada método devolve um `PlayerState` imutável com frames, evento e métricas da posição visível. Voltar e reiniciar preservam os registros já calculados:
 
 ```python
 from paging_simulator.core.simulator import Simulator
@@ -87,4 +96,4 @@ Para incluir os testes da GUI, instale a dependência opcional como mostrado aci
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-`requirements-gui.txt` fixa PySide6 6.12.0, testado com Python 3.12.3. Sem PySide6, os testes gráficos são pulados; o núcleo e a CLI continuam disponíveis.
+`requirements-gui.txt` fixa PySide6 6.12.0, testado com Python 3.12.3. A suíte completa passou com Qt em modo offscreen (`QT_QPA_PLATFORM=offscreen`) e a janela foi inspecionada nos estados inicial, intermediário e final. Sem PySide6, os testes gráficos são pulados; o núcleo e a CLI continuam disponíveis.

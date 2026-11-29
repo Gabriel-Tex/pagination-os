@@ -1,10 +1,10 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-26 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a revisão de entrega segue no backlog.
+> Estado: US-01 a US-27 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a suíte completa e a GUI foram conferidas na revisão de entrega.
 
 ## 1. Escopo e fontes
 
-O projeto simula, em Python, a substituição de páginas de uma memória física com `N` frames. Recebe uma sequência de referências de um arquivo `.trace`, executa FIFO, LRU, Ótimo (`opt`), Segunda Chance/Clock, NRU, LFU ou MFU e informa faltas, taxa de faltas, evicções, escritas em disco e conjunto residente final. O modo `--verbose` mostra cada referência. Também haverá uma interface visual capaz de percorrer a mesma execução passo a passo.
+O projeto simula, em Python, a substituição de páginas de uma memória física com `N` frames. Recebe uma sequência de referências de um arquivo `.trace`, executa FIFO, LRU, Ótimo (`opt`), Segunda Chance/Clock, NRU, LFU ou MFU e informa faltas, taxa de faltas, evicções, escritas em disco e conjunto residente final. O modo `--verbose` mostra cada referência. A interface visual percorre a mesma execução passo a passo.
 
 O contrato funcional é `context/description/descfinal2.pdf`. `context/CONTEXT.md` e os slides de `context/slides/` dão o contexto didático. Quando uma regra geral dos livros ou slides diferir de uma regra específica do enunciado, prevalece o enunciado. Esta arquitetura não prevê processos reais, tabela de páginas completa, TLB, endereços virtuais, troca de bytes com disco ou persistência: nada disso é necessário para simular a cadeia pedida.
 
@@ -26,7 +26,7 @@ pager.py / paging_simulator.__main__
 - **Leitor `trace.py`:** transforma o arquivo em referências válidas para qualquer interface. Fica na raiz do pacote como módulo de entrada compartilhado; não precisa de uma camada própria.
 - **Apresentação:** a CLI formata a saída; a GUI desenha os registros; `presentation/player.py` controla a posição mostrada sem depender de Qt. Nenhum desses componentes mantém outra simulação ou decide vítimas.
 
-As dependências seguem em direção ao núcleo: o leitor usa os modelos, e CLI/GUI usam o leitor e o simulador. Objetos simples (`dataclass`, `Enum`, tuplas) bastam para os contratos; não há necessidade de uma camada `application/`, hierarquia de sete classes, contêiner de dependências ou framework web. As políticas podem ser funções em um único módulo, com uma função específica para cada regra e um despacho explícito pelo `Enum` do algoritmo.
+As dependências seguem em direção ao núcleo: o leitor usa os modelos, e CLI/GUI usam o leitor e o simulador. Objetos simples (`dataclass`, `Enum`, tuplas) bastam para os contratos; não há necessidade de uma camada `application/`, hierarquia de sete classes, contêiner de dependências ou framework web. As sete políticas usam funções em um único módulo e despacho explícito pelo `Enum` do algoritmo.
 
 O desenho reproduz o percurso essencial de uma falta de página em um sistema operacional: consultar a residência da página, usar um frame livre ou selecionar uma vítima, atualizar os bits de referência/modificação, contabilizar eventual escrita da vítima e atualizar o mapeamento página–frame. Cada uma dessas decisões fica no núcleo; a CLI e a GUI apenas observam o resultado. O modelo omite mecanismos de hardware e armazenamento que o exercício não solicita.
 
@@ -38,7 +38,7 @@ O desenho reproduz o percurso essencial de uma falta de página em um sistema op
 4. A CLI sem `--verbose` executa as transições e imprime só o resumo, sem criar snapshots por passo. Com `--verbose`, imprime os registros à medida que surgem. O visualizador guarda apenas os registros já calculados e navega por eles; ao avançar além do último registro guardado, pede o próximo passo observado ao mesmo `Simulator`.
 5. O resumo final lê os contadores e os frames do simulador, em ordem de índice. A GUI apresenta as mesmas informações.
 
-O trace inteiro fica em memória, pois o algoritmo Ótimo precisa conhecer referências futuras. Para isso, o núcleo pode manter filas de posições futuras por página e consumir a posição atual a cada passo. Assim, a escolha do próximo uso não exige procurar repetidamente no restante do arquivo. A CLI continua podendo descartar os registros já impressos; a GUI armazena snapshots somente até onde o usuário avançou.
+O trace inteiro fica em memória, pois o algoritmo Ótimo precisa conhecer referências futuras. Para isso, o núcleo mantém filas de posições futuras por página e consome a posição atual a cada passo. Assim, a escolha do próximo uso não exige procurar repetidamente no restante do arquivo. A CLI descarta os registros já impressos; a GUI armazena snapshots somente até onde o usuário avançou.
 
 ## 3. Modelo e invariantes
 
@@ -85,7 +85,7 @@ O `Simulator` executa o ciclo comum: verifica se a página está residente; em a
 
 ### CLI obrigatória
 
-Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace [--verbose]`. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. O resumo é formatado; `--verbose` imprime cada registro observado antes dele.
+Comando principal: `python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace`. Acrescente `--verbose` para observar cada passo. O módulo também pode ser executado por `python3 -m paging_simulator` com os mesmos argumentos. A CLI usa `argparse` e não exige instalação do pacote nem PySide6. O resumo é formatado; `--verbose` imprime cada registro observado antes dele.
 
 O leitor aceita número de página decimal não negativo e acesso opcional `R`/`W`, sem distinguir maiúsculas de minúsculas. Aceita espaços ou tabs, linhas LF/CRLF, BOM UTF-8 no início do arquivo e acesso junto ao número (`7w`) ou separado (`7 W`). `#` inicia comentário de linha inteira ou ao fim de uma referência; linhas vazias são ignoradas. Essas variações têm interpretação única. Tokens restantes, acesso desconhecido, número negativo ou linha que não permita identificar uma única referência válida produzem erro claro com arquivo e linha. O trace inteiro é validado antes da simulação. Arquivo vazio é válido: o resumo tem zero referências, zero faltas e taxa `0.00%`.
 
@@ -99,13 +99,13 @@ O modo `--verbose` imprime **uma linha por referência antes do resumo**, com pa
 
 PySide6 6.12.0, testado na US-19 com Python 3.12.3, está em `requirements-gui.txt` como dependência opcional. A importação é tardia: uma instalação apenas com Python padrão executa normalmente a CLI.
 
-## 6. Arquivos previstos e função de cada um
+## 6. Arquivos e função de cada um
 
-Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As duas entradas CLI, `paging_simulator/presentation/cli.py`, `paging_simulator/presentation/player.py`, `paging_simulator/presentation/gui.py`, `paging_simulator/presentation/frame_view.py`, o núcleo, o leitor, os três traces oficiais, `requirements-gui.txt` e os testes correspondentes já existem.
+Os arquivos de `context/` permanecem como fontes imutáveis. Os componentes abaixo estão implementados no repositório.
 
 | Arquivo | Função |
 | --- | --- |
-| `README.md` | Explicar objetivo, requisitos, instalação opcional da GUI, comandos CLI/GUI, formato do trace e testes. Existe, mas será ampliado na implementação. |
+| `README.md` | Explica objetivo, requisitos, instalação opcional da GUI, comandos CLI/GUI, formato do trace e testes. |
 | `AGENTS.md` | Fixar precedência das fontes, limites de escopo, convenções e verificações para futuras alterações. |
 | `docs/architecture.md` | Este contrato de organização, modelos, fluxo, regras e responsabilidades. |
 | `docs/implementation-decisions.md` | Registra classes, estruturas, políticas, resultados **medidos** dos sete algoritmos nos traces oficial e Belady com 3 e 4 frames, análise da anomalia e verificações de escrita. |
@@ -140,7 +140,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As du
 | `tests/test_locality.py` | Confere as variáveis controladas e as faltas medidas no experimento de localidade. |
 | `.gitignore` | Excluir caches Python, ambientes virtuais, builds, logs e arquivos locais; preservar traces, documentação e PDFs de contexto. |
 
-Os `__init__.py` só marcam os limites do pacote. Não se deve colocar regras de substituição neles. Se um módulo crescer a ponto de ocultar responsabilidades, ele pode ser dividido durante a implementação, com atualização desta tabela e justificativa em `docs/implementation-decisions.md`.
+Os `__init__.py` só marcam os limites do pacote; as regras de substituição estão em `core/policies.py` e `core/simulator.py`.
 
 ## 7. Verificação e experimentos
 
@@ -158,3 +158,5 @@ Nos campos `—`, o enunciado não informa resultado de referência. Os valores 
 A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames foi reproduzida também pela CLI na US-24 e registrada no documento de decisões. Um teste protege os passos de falta responsáveis pelo aumento no trace Belady. A CLI foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis. A GUI foi verificada com os três traces de exemplo, trace externo, `N = 1` e rolagem com 40 frames.
 
 O efeito da localidade foi medido na US-26 com dois traces de 24 referências, quatro páginas com seis acessos cada e 3 frames nos dois cenários. O trace agrupado e o intercalado variam apenas a ordem; os resultados das sete políticas e a interpretação estão em `docs/implementation-decisions.md`.
+
+Na US-27, a suíte completa passou com Python 3.12.3 e PySide6 6.12.0 em modo offscreen. A janela foi aberta e inspecionada nos estados inicial, intermediário com evicção suja e final, além de voltar e reiniciar. As APIs públicas têm docstrings; comentários internos explicam as invariantes de transição, a escolha Ótima, a varredura Clock, o instante do reset NRU e o reaproveitamento de snapshots no `Player`.
