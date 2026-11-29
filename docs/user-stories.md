@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-23 concluídas; US-24 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-24 concluídas; US-25 a US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -315,6 +315,8 @@ A GUI usa o mesmo parser e núcleo da CLI. Os componentes visuais podem ser dese
 Este épico fecha a rastreabilidade com o enunciado. Resultados experimentais só entram em `docs/implementation-decisions.md` após a execução do programa.
 
 ### US-24 — Reproduzir resultados oficiais e analisar Belady
+
+**Estado:** concluída. Evidência: 28 execuções de `python3 pager.py` para os dois traces, sete políticas e 3/4 frames, registradas em `docs/implementation-decisions.md`; `tests/test_simulator.py` confere a matriz e os passos de falta que explicam a anomalia (`python3 -m unittest discover -s tests -v`).
 
 **Como** professor, **quero** os resultados dos sete algoritmos nos traces Silberschatz e Belady com 3 e 4 frames, **para** conferir a correção e a anomalia de Belady.
 

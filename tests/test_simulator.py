@@ -386,6 +386,25 @@ class SimulatorCoreTests(unittest.TestCase):
                         simulator.advance(observe=False)
                     self.assertEqual(simulator.summary().page_faults, expected_faults)
 
+    def test_belady_extra_faults_occur_at_expected_references(self) -> None:
+        """A mudança de vítimas deve explicar a anomalia, não só seu total."""
+
+        refs = read_trace(Path(__file__).resolve().parents[1] / "examples" / "belady.trace")
+        expected = {
+            3: (1, 2, 3, 4, 5, 6, 7, 10, 11),
+            4: (1, 2, 3, 4, 7, 8, 9, 10, 11, 12),
+        }
+        for algorithm in (Algorithm.FIFO, Algorithm.CLOCK, Algorithm.MFU):
+            for frame_count, fault_steps in expected.items():
+                with self.subTest(algorithm=algorithm, frames=frame_count):
+                    simulator = Simulator(refs, frame_count, algorithm)
+                    actual = []
+                    while simulator.has_next:
+                        record = simulator.advance()
+                        if not record.hit:
+                            actual.append(record.step)
+                    self.assertEqual(tuple(actual), fault_steps)
+
     def test_all_policies_write_trace_metrics(self) -> None:
         trace = Path(__file__).resolve().parents[1] / "examples" / "escritas.trace"
         expected = {

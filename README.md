@@ -4,7 +4,7 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-23 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. A GUI foi verificada com traces de leitura e escrita, sete políticas, um frame e 40 frames. As verificações experimentais e de entrega continuam no backlog. A arquitetura e o backlog estão em `docs/`.
+US-01 a US-24 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. A GUI foi verificada com traces de leitura e escrita, sete políticas, um frame e 40 frames. Os resultados de Silberschatz e Belady foram reproduzidos para as sete políticas com 3 e 4 frames; a análise da anomalia está em `docs/implementation-decisions.md`. A conferência completa de escritas, o experimento de localidade e a revisão de entrega continuam no backlog.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 

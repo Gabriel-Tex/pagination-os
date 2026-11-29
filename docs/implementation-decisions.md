@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-23 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. A GUI foi verificada com configurações variadas; o experimento de localidade e a revisão de entrega continuam planejados.
+> Estado: US-01 a US-24 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os 28 casos dos traces de leitura foram reproduzidos pela CLI; a conferência completa de escritas, o experimento de localidade e a revisão de entrega continuam planejados.
 
 ## 1. Contrato e finalidade do documento
 
@@ -124,25 +124,19 @@ Na US-11, LFU produziu **13/9 faltas** em `silberschatz2001.trace` com 3/4 frame
 
 Na US-12, MFU produziu **15/12 faltas** em `silberschatz2001.trace` com 3/4 frames (`tests/test_simulator.py`). A seleção compara a maior contagem e, em empate, a carga mais antiga. Um teste faz a página acumular acessos, ser removida e voltar: a residência nova começa em 1, sem herdar a contagem antiga. O teste conjunto dos sete algoritmos confirma que a inclusão de MFU preservou os valores oficiais anteriores.
 
-### Matriz medida no núcleo após US-12
+### US-24 — resultados oficiais e anomalia de Belady
 
-Comando de reprodução direta pelo núcleo, usado na medição da matriz antes da CLI, a partir da raiz do repositório:
+Após a medição inicial no núcleo na US-12, os 28 pares trace/frames/algoritmo foram executados novamente pela CLI, a partir da raiz do repositório. O comando abaixo reproduz todos os resumos:
 
 ```bash
-python3 - <<'PY'
-from paging_simulator.core.models import Algorithm
-from paging_simulator.core.simulator import Simulator
-from paging_simulator.trace import read_trace
-
-for filename in ('silberschatz2001.trace', 'belady.trace'):
-    references = read_trace('examples/' + filename)
-    for frame_count in (3, 4):
-        for algorithm in Algorithm:
-            simulator = Simulator(references, frame_count, algorithm)
-            while simulator.has_next:
-                simulator.advance(observe=False)
-            print(filename, frame_count, algorithm.value, simulator.summary().page_faults)
-PY
+for trace in silberschatz2001 belady; do
+    for frames in 3 4; do
+        for algo in fifo lru opt clock nru lfu mfu; do
+            echo "$trace | $frames frames | $algo"
+            python3 pager.py --algo "$algo" --frames "$frames" --trace "examples/$trace.trace"
+        done
+    done
+done
 ```
 
 | Trace / frames | FIFO | LRU | Ótimo | Clock | NRU | LFU | MFU |
@@ -152,7 +146,9 @@ PY
 | Belady / 3 | 9 | 10 | 7 | 9 | 10 | 10 | 9 |
 | Belady / 4 | 10 | 8 | 6 | 10 | 6 | 8 | 10 |
 
-No trace Belady, **FIFO, Clock e MFU** aumentaram de 9 para 10 faltas ao passar de 3 para 4 frames. O quarto frame muda a sequência de vítimas: nessas três políticas, as referências 5 e 6 deixam de causar faltas, mas as referências 8, 9 e 12 passam a causá-las; a diferença líquida é uma falta. A referência 4 ainda causa falta nas duas configurações, mas usa frame livre com 4 frames e faz evicção com 3. FIFO segue a idade de carga; Clock percorre os bits `R` desde o ponteiro; MFU usa a contagem desde a carga, com idade como desempate. Nesta cadeia, as decisões de cada uma produzem o mesmo conjunto de passos com faltas, embora usem critérios distintos. LRU, Ótimo, NRU e LFU reduziram as faltas com 4 frames. Os números de Belady para Clock, NRU, LFU e MFU são medições deste código, não valores informados no PDF. `tests/test_simulator.py` protege a matriz e verifica as invariantes após cada passo.
+Os valores fornecidos no PDF para Silberschatz (sete políticas) e Belady (FIFO, LRU e Ótimo) coincidiram com a CLI. Os valores de Clock, NRU, LFU e MFU em Belady são medições deste simulador, não números fornecidos pelo professor.
+
+No trace Belady, **FIFO, Clock e MFU** aumentaram de 9 para 10 faltas ao passar de 3 para 4 frames. Nas três políticas, os passos com falta foram `1, 2, 3, 4, 5, 6, 7, 10, 11` com 3 frames e `1, 2, 3, 4, 7, 8, 9, 10, 11, 12` com 4. As referências 5 e 6 passam a ser acertos, mas 8, 9 e 12 passam a ser faltas: o saldo é uma falta adicional. No passo 4 há falta nas duas configurações; com 4 frames ela usa espaço livre, enquanto com 3 ocorre evicção. FIFO decide pela idade de carga, Clock pela varredura circular dos bits `R` e MFU pela maior contagem desde a carga; nesse trace, suas decisões diferentes levam ao mesmo conjunto de passos com falta. LRU, Ótimo, NRU e LFU reduziram as faltas com 4 frames. Isso mostra que aumentar a memória pode mudar a sequência de vítimas e elevar as faltas nessas políticas; não significa que todo trace produzirá o mesmo efeito. `tests/test_simulator.py` protege a matriz e os passos que explicam o aumento.
 
 Em `escritas.trace`, com 3 frames, o núcleo mediu os seguintes trios **faltas/evicções/escritas**: FIFO `6/3/3`, LRU `9/6/3`, Ótimo `6/3/3`, Clock `8/5/3`, NRU `9/6/2`, LFU `8/5/2` e MFU `6/3/3`. O PDF fornece os trios de FIFO, LRU, Clock e NRU; os outros três são medições deste código. Para reproduzir, use o comando acima trocando a lista de arquivos por `('escritas.trace',)`, a lista de frames por `(3,)` e a última expressão por `(simulator.summary().page_faults, simulator.summary().evictions, simulator.summary().disk_writes)`.
 

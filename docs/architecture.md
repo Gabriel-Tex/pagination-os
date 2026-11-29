@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-23 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. A GUI foi verificada com configurações variadas; os experimentos e a revisão de entrega seguem no backlog.
+> Estado: US-01 a US-24 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os 28 casos de Silberschatz e Belady foram reproduzidos pela CLI; a conferência completa de escritas, o experimento de localidade e a revisão de entrega seguem no backlog.
 
 ## 1. Escopo e fontes
 
@@ -141,7 +141,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As du
 
 Os `__init__.py` só marcam os limites do pacote. Não se deve colocar regras de substituição neles. Se um módulo crescer a ponto de ocultar responsabilidades, ele pode ser dividido durante a implementação, com atualização desta tabela e justificativa em `docs/implementation-decisions.md`.
 
-## 7. Verificação e experimentos planejados
+## 7. Verificação e experimentos
 
 Os testes usam `unittest` da biblioteca padrão. O primeiro contrato reproduz as faltas indicadas pelo professor:
 
@@ -154,6 +154,6 @@ Os testes usam `unittest` da biblioteca padrão. O primeiro contrato reproduz as
 
 Nos campos `—`, o enunciado não informa resultado de referência. Os valores medidos pelo núcleo para os sete algoritmos, inclusive esses campos, estão em `docs/implementation-decisions.md`. Com `escritas.trace` e 3 frames, os trios **faltas/evicções/escritas** esperados são FIFO `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2`. Os testes cobrem frames livres, desempates, sequências de `W`, limpeza de `R`, arquivo vazio e invariantes por passo. A navegação visual e a equivalência final entre GUI e CLI foram conferidas em US-22 e US-23.
 
-A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames já foi executada diretamente no núcleo e registrada no documento de decisões. A CLI foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis. A GUI foi verificada com os três traces de exemplo, trace externo, `N = 1` e rolagem com 40 frames.
+A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames foi reproduzida também pela CLI na US-24 e registrada no documento de decisões. Um teste protege os passos de falta responsáveis pelo aumento no trace Belady. A CLI foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis. A GUI foi verificada com os três traces de exemplo, trace externo, `N = 1` e rolagem com 40 frames.
 
 Para analisar o efeito da localidade mencionado no objetivo do enunciado, haverá ainda um par de traces experimentais com o mesmo comprimento, páginas e frequência de cada página, variando apenas a ordem dos acessos. Os sete algoritmos serão executados com o mesmo número de frames nos dois cenários; os resultados e a interpretação entrarão em `docs/implementation-decisions.md` depois da implementação.
