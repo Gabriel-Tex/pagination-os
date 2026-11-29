@@ -1,6 +1,6 @@
 # Decisões de implementação — substituição de páginas
 
-> Estado: US-01 a US-25 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os traces oficiais de leitura e escrita foram reproduzidos pela CLI; o experimento de localidade e a revisão de entrega continuam planejados.
+> Estado: US-01 a US-26 implementadas. O núcleo, a CLI, o `Player` e a GUI com navegação completa estão funcionais. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a revisão de entrega continua planejada.
 
 ## 1. Contrato e finalidade do documento
 
@@ -175,6 +175,31 @@ done
 
 Os testes de `tests/test_simulator.py` verificam que um acerto `W` marca `M` sem mudar a residência nem somar escrita, que a evicção de uma página com `M = 1` soma exatamente uma escrita e que a página suja ainda residente ao fim não soma. O mesmo cenário é executado nas sete políticas com `N = 1` e com espaço livre, incluindo a página 0. Na execução do trace oficial com 1, 3 e 4 frames, cada passo confere a menor posição livre, a reutilização do frame da vítima, a concordância entre mapa e frames e as variações de faltas, evicções e escritas. Testes específicos de políticas verificam o desempate por carga antiga, o ponteiro e a varredura Clock, o reset de `R` após cada quarta referência no NRU e o descarte da contagem LFU/MFU após evicção.
 
-Ainda falta para a entrega o experimento de localidade com dois traces de mesmo comprimento, páginas e frequências, mas ordem de acesso diferente; registrar resultados dos sete algoritmos com o mesmo número de frames e interpretá-los.
+### US-26 — efeito da localidade de referência
+
+`examples/localidade-alta.trace` agrupa seis leituras de cada página na ordem 1, 2, 3, 4. `examples/localidade-baixa.trace` repete seis vezes o ciclo 1, 2, 3, 4. Ambos têm 24 referências, quatro páginas distintas, frequência 6 de cada página, somente acessos `R` e 3 frames. Assim, a comparação varia a ordem dos acessos e mantém fixos comprimento, conjunto, frequências e memória. `tests/test_locality.py` protege essas propriedades.
+
+Os resumos foram medidos pela CLI com os seguintes comandos, a partir da raiz do repositório:
+
+```bash
+for trace in localidade-alta localidade-baixa; do
+    for algo in fifo lru opt clock nru lfu mfu; do
+        echo "$trace | $algo"
+        python3 pager.py --algo "$algo" --frames 3 --trace "examples/$trace.trace"
+    done
+done
+```
+
+| Algoritmo | Agrupado: faltas | Agrupado: taxa | Intercalado: faltas | Intercalado: taxa |
+| --- | ---: | ---: | ---: | ---: |
+| FIFO | 4 | 16.67% | 24 | 100.00% |
+| LRU | 4 | 16.67% | 24 | 100.00% |
+| Ótimo | 4 | 16.67% | 10 | 41.67% |
+| Clock | 4 | 16.67% | 24 | 100.00% |
+| NRU | 4 | 16.67% | 24 | 100.00% |
+| LFU | 4 | 16.67% | 24 | 100.00% |
+| MFU | 4 | 16.67% | 24 | 100.00% |
+
+No agrupado, cada página é carregada uma vez e acessada repetidamente antes de passar à próxima; as quatro faltas correspondem ao primeiro acesso a cada página. No intercalado, o ciclo de quatro páginas excede os três frames. FIFO e LRU removem páginas antes de seu próximo acesso; Clock percorre as páginas referenciadas e faz o mesmo neste padrão. O NRU limpa `R` após cada ciclo de quatro referências; LFU e MFU voltam a decidir entre residentes com contagem 1, com desempate pela carga antiga. Por isso essas seis políticas faltam em todas as referências intercaladas. O Ótimo usa o futuro completo para manter páginas que serão usadas mais cedo e reduz as faltas para 10, embora também fique acima das quatro faltas do agrupado. A diferença medida decorre da ordem sob a mesma capacidade e as mesmas frequências; não foi causada por mudança no número de frames.
 
 Ao alterar uma decisão, atualizar a descrição e a razão aqui, além de manter `docs/architecture.md` alinhado ao código existente.

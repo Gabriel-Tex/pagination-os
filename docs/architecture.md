@@ -1,6 +1,6 @@
 # Arquitetura — simulador de substituição de páginas
 
-> Estado: US-01 a US-25 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais de leitura e escrita foram reproduzidos pela CLI; o experimento de localidade e a revisão de entrega seguem no backlog.
+> Estado: US-01 a US-26 implementadas. Núcleo, CLI, `Player` e GUI estão funcionais, inclusive mapa, eventos, métricas e os quatro controles de navegação. Os traces oficiais e o experimento de localidade foram reproduzidos pela CLI; a revisão de entrega segue no backlog.
 
 ## 1. Escopo e fontes
 
@@ -137,6 +137,7 @@ Os arquivos de `context/` já existem e permanecem como fontes imutáveis. As du
 | `tests/test_cli.py` | Argumentos, resumo, verbose e execução sem dependência gráfica. |
 | `tests/test_player.py` | Confere avanço, volta, reinício, execução até o fim, reaproveitamento de snapshots, bits, ponteiro e equivalência com a CLI. |
 | `tests/test_gui.py` | Verificação dos controles, da apresentação e da equivalência final entre GUI e CLI nas sete políticas; executada quando Qt está instalado. |
+| `tests/test_locality.py` | Confere as variáveis controladas e as faltas medidas no experimento de localidade. |
 | `.gitignore` | Excluir caches Python, ambientes virtuais, builds, logs e arquivos locais; preservar traces, documentação e PDFs de contexto. |
 
 Os `__init__.py` só marcam os limites do pacote. Não se deve colocar regras de substituição neles. Se um módulo crescer a ponto de ocultar responsabilidades, ele pode ser dividido durante a implementação, com atualização desta tabela e justificativa em `docs/implementation-decisions.md`.
@@ -156,4 +157,4 @@ Nos campos `—`, o enunciado não informa resultado de referência. Os valores 
 
 A comparação dos sete algoritmos com os dois traces de leitura e 3/4 frames foi reproduzida também pela CLI na US-24 e registrada no documento de decisões. Um teste protege os passos de falta responsáveis pelo aumento no trace Belady. A CLI foi conferida com o exemplo LRU do enunciado, as sete políticas e entradas variáveis. A GUI foi verificada com os três traces de exemplo, trace externo, `N = 1` e rolagem com 40 frames.
 
-Para analisar o efeito da localidade mencionado no objetivo do enunciado, haverá ainda um par de traces experimentais com o mesmo comprimento, páginas e frequência de cada página, variando apenas a ordem dos acessos. Os sete algoritmos serão executados com o mesmo número de frames nos dois cenários; os resultados e a interpretação entrarão em `docs/implementation-decisions.md` depois da implementação.
+O efeito da localidade foi medido na US-26 com dois traces de 24 referências, quatro páginas com seis acessos cada e 3 frames nos dois cenários. O trace agrupado e o intercalado variam apenas a ordem; os resultados das sete políticas e a interpretação estão em `docs/implementation-decisions.md`.

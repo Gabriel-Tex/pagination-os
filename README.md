@@ -4,11 +4,11 @@ Projeto da atividade prática de Paginação da disciplina de Sistemas Operacion
 
 ## Estado
 
-US-01 a US-25 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. A GUI foi verificada com traces de leitura e escrita, sete políticas, um frame e 40 frames. Os resultados de Silberschatz e Belady foram reproduzidos para as sete políticas com 3 e 4 frames; o trace de escritas foi reproduzido com 3 frames. As tabelas medidas e a análise da anomalia estão em `docs/implementation-decisions.md`. O experimento de localidade e a revisão de entrega continuam no backlog.
+US-01 a US-26 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. A GUI foi verificada com traces de leitura e escrita, sete políticas, um frame e 40 frames. Os resultados de Silberschatz e Belady foram reproduzidos para as sete políticas com 3 e 4 frames; o trace de escritas foi reproduzido com 3 frames. O experimento de localidade usa dois traces com as mesmas 24 referências em ordem diferente e 3 frames. As tabelas medidas e análises estão em `docs/implementation-decisions.md`. A revisão de entrega continua no backlog.
 
 O leitor aceita uma página decimal não negativa por linha e `R` ou `W` opcional (leitura é o padrão). Aceita letras minúsculas, espaços, tabs, CRLF, BOM UTF-8 no início, acesso junto ao número e comentários `#`. O arquivo inteiro é validado antes de retornar referências. Erros indicam caminho e, para formato inválido, número da linha.
 
-Os exemplos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` reproduzem as três cadeias do enunciado. O leitor também pode ser conferido diretamente:
+Os exemplos `examples/silberschatz2001.trace`, `examples/belady.trace` e `examples/escritas.trace` reproduzem as três cadeias do enunciado. `examples/localidade-alta.trace` e `examples/localidade-baixa.trace` controlam a comparação de localidade. O leitor também pode ser conferido diretamente:
 
 ```bash
 python3 -c 'from paging_simulator.trace import read_trace; print(read_trace("examples/belady.trace"))'
@@ -36,6 +36,8 @@ LFU e MFU também estão disponíveis via `algorithm=Algorithm.LFU` e `algorithm
 python3 pager.py --algo lru --frames 3 --trace examples/silberschatz2001.trace
 python3 -m paging_simulator --algo nru --frames 4 --trace examples/belady.trace
 python3 pager.py --algo fifo --frames 3 --trace examples/escritas.trace --verbose
+python3 pager.py --algo lru --frames 3 --trace examples/localidade-alta.trace
+python3 pager.py --algo lru --frames 3 --trace examples/localidade-baixa.trace
 ```
 
 Use `--algo` com `fifo`, `lru`, `opt`, `clock`, `nru`, `lfu` ou `mfu`; `--frames` recebe inteiro maior ou igual a 1 e `--trace` recebe o caminho de um arquivo informado pelo usuário. O resumo mostra faltas, taxa, evicções, escritas em disco e residentes por frame físico. Em `page_ids`, `.` representa frame vazio, enquanto `0` representa a página zero. Com `--verbose`, cada linha anterior ao resumo mostra passo, página (sufixo `W` para escrita), frames em ordem física, acerto/falta, vítima e eventual escrita em disco.

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de substituição de páginas
 
-> Estado: US-01 a US-25 concluídas; US-26 e US-27 ainda estão planejadas. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
+> Estado: US-01 a US-26 concluídas; US-27 ainda está planejada. A fonte funcional é `context/description/descfinal2.pdf`; `docs/architecture.md` e `docs/implementation-decisions.md` detalham a solução. A interface visual faz parte da entrega deste projeto, embora seja bônus no enunciado.
 
 ## Como usar este backlog
 
@@ -339,6 +339,8 @@ Este épico fecha a rastreabilidade com o enunciado. Resultados experimentais s�
 **Critérios de aceite:** FIFO produz `6/3/3`, LRU `9/6/3`, Clock `8/5/3` e NRU `9/6/2` em faltas/evicções/escritas; resultados dos outros três algoritmos também são registrados como medidos; testes demonstram que `M` só gera escrita ao evictar e que acerto `W` preserva a residência; as invariantes do núcleo se mantêm nos casos de borda.
 
 ### US-26 — Analisar o efeito da localidade de referência
+
+**Estado:** concluída. Evidência: `examples/localidade-alta.trace` e `examples/localidade-baixa.trace` controlam comprimento, páginas e frequências; 14 execuções da CLI com 3 frames estão registradas em `docs/implementation-decisions.md`; `tests/test_locality.py` confere os dados e as faltas medidas (`python3 -m unittest discover -s tests -v`).
 
 **Como** estudante de Sistemas Operacionais, **quero** comparar cadeias com graus diferentes de localidade, **para** explicar como o padrão de acesso altera a taxa de faltas.
 
