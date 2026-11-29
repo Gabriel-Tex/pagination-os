@@ -2,6 +2,16 @@
 
 Projeto da atividade prática de Paginação da disciplina de Sistemas Operacionais. O enunciado está em `context/description/descfinal2.pdf`.
 
+## Entendendo o projeto
+
+O programa simula uma memória física dividida em **frames**. Um arquivo `.trace` descreve, na ordem, as páginas acessadas. Para cada referência, o simulador verifica se a página já está em um frame: nesse caso ocorre um **acerto**. Se ela não está, ocorre uma **falta de página**; o programa usa o frame livre de menor índice ou, quando todos estão ocupados, escolhe uma página para remover conforme o algoritmo selecionado.
+
+As sete políticas usam o mesmo ciclo de simulação e diferem apenas na escolha da vítima: FIFO remove a página carregada há mais tempo; LRU, a menos recentemente acessada; Ótimo, a cujo próximo acesso está mais distante; Clock procura circularmente uma página sem o bit de referência `R`; NRU escolhe a menor classe formada pelos bits de referência `R` e modificação `M`; LFU e MFU escolhem, respectivamente, a menor e a maior contagem de acessos desde a carga. Quando há empate, prevalece a carga mais antiga, respeitado o percurso próprio do Clock.
+
+Um acesso `W` marca a página como modificada. Se ela for removida depois, o simulador contabiliza uma escrita em disco. Ao final, informa o número e a taxa de faltas, as evicções, as escritas e a página residente em cada frame. A CLI pode mostrar também cada passo com `--verbose`. A GUI usa os mesmos resultados para permitir avançar, voltar, reiniciar e executar até o fim.
+
+O leitor em `paging_simulator/trace.py` valida a entrada. O núcleo em `paging_simulator/core/` mantém os frames, aplica as referências e seleciona as vítimas. A CLI e a GUI ficam em `paging_simulator/presentation/`; o `Player` guarda os estados já calculados para a navegação visual. As interfaces não implementam outra simulação. A divisão e as decisões técnicas estão detalhadas em `docs/architecture.md` e `docs/implementation-decisions.md`.
+
 ## Estado
 
 US-01 a US-27 concluídas: o núcleo com sete políticas, a CLI, o `Player` e a interface visual com navegação completa estão implementados. Os resultados de Silberschatz e Belady foram reproduzidos para as sete políticas com 3 e 4 frames; o trace de escritas foi reproduzido com 3 frames. O experimento de localidade usa dois traces de 24 referências com as mesmas páginas e frequências, em ordem diferente, e 3 frames. As tabelas medidas e análises estão em `docs/implementation-decisions.md`.
